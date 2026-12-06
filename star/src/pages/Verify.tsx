@@ -6,9 +6,10 @@ import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from '../design/glyphs';
 import AuthShell from './AuthShell';
 import { authApi, handoffToApp, apiError, pendingSignInFor, forgetPendingSignIn } from '../auth';
+import type { LayoffSignup } from '../auth';
 import { useAuthText, localizeServerMessage } from '../i18n/authText';
 
-interface VState { email?: string; rememberMe?: boolean; returnTo?: string | null; notice?: 'codeNotSent' | 'pendingAccount' }
+interface VState { email?: string; rememberMe?: boolean; returnTo?: string | null; notice?: 'codeNotSent' | 'pendingAccount'; layoff?: LayoffSignup }
 
 const Verify: React.FC = () => {
   const navigate = useNavigate();
@@ -66,7 +67,7 @@ const Verify: React.FC = () => {
     setBusy(true);
     // Verify the code on its own, so a failure here is genuinely a bad/expired code.
     try {
-      await authApi.verifyEmail(email, code);
+      await (state?.layoff ? authApi.verifyEmail(email, code, state.layoff) : authApi.verifyEmail(email, code));
     } catch (e2) {
       setErr(tr(apiError(e2, t.failCode)));
       setBusy(false);

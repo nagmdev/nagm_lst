@@ -44,6 +44,20 @@ const renderSignup = (path = '/register') =>
   );
 
 const type = (label: RegExp | string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+/** Picks 'YYYY-MM' or 'YYYY-MM-DD' in a day / month / year field named by its label. */
+const pickDate = (label: string, value: string) => {
+  const [y, m, d] = value.split('-');
+  const group = screen.getByLabelText(label).parentElement as HTMLElement;
+  const part = (cls: number) => group.querySelectorAll('select')[cls];
+  const lists = group.querySelectorAll('select');
+  fireEvent.change(lists[lists.length - 1], { target: { value: y } });
+  if (d) {
+    fireEvent.change(part(1), { target: { value: String(Number(m)) } });
+    fireEvent.change(part(0), { target: { value: String(Number(d)) } });
+  } else {
+    fireEvent.change(part(0), { target: { value: String(Number(m)) } });
+  }
+};
 const submit = () => fireEvent.click(screen.getByRole('button', { name: /^Create account/ }));
 
 const fill = (over: Partial<Record<'name' | 'email' | 'password' | 'company', string>> = {}) => {
@@ -336,12 +350,12 @@ describe('Layoff (candidates)', () => {
     type('Company you left', ' Globex ');
     type('Your last job title', 'qa eng');
     fireEvent.click(screen.getByRole('option', { name: 'QA Engineer' }));
-    type('Layoff month', '2025-10');
+    pickDate('Layoff month', '2025-10');
     fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'RESTRUCTURING' } });
     fireEvent.click(screen.getByRole('button', { name: 'From a date' }));
     const from = new Date(Date.now() + 10 * 86400000);
     const ymd = `${from.getFullYear()}-${String(from.getMonth() + 1).padStart(2, '0')}-${String(from.getDate()).padStart(2, '0')}`;
-    type('Available from', ymd);
+    pickDate('Available from', ymd);
     submit();
     await waitFor(() => expect(api.register).toHaveBeenCalled());
     expect(api.register.mock.calls[0][0].layoff).toEqual({ company: 'Globex', jobTitle: 'QA Engineer', date: '2025-10', reason: 'RESTRUCTURING', availableFrom: ymd });
@@ -371,14 +385,19 @@ describe('Layoff (candidates)', () => {
   });
 
   it('a future month is stopped before sending', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-06-15T12:00:00Z'));
     renderSignup();
     fill();
     fireEvent.click(layoffSwitch());
-    type('Layoff month', `${new Date().getFullYear() + 2}-01`);
+    // Next year isn't offered at all; a later month of this year is stopped.
+    expect(screen.queryByRole('option', { name: '2027' })).not.toBeInTheDocument();
+    pickDate('Layoff month', '2026-09');
     submit();
     expect(await screen.findByText('Pick a month that has passed.')).toBeInTheDocument();
     expect(api.register).not.toHaveBeenCalled();
     await waitFor(() => expect(screen.getByLabelText('Layoff month')).toHaveFocus());
+    vi.useRealTimers();
   });
 
   it('off: nothing about Layoff is sent', async () => {
@@ -393,6 +412,26 @@ describe('Layoff (candidates)', () => {
     renderSignup('/register?email=sara%40example.com&layoff=1');
     expect(layoffSwitch()).toHaveAttribute('aria-checked', 'true');
     expect(screen.getByLabelText(/^Email/)).toHaveValue('sara@example.com');
+  });
+
+  it('an account waiting to be confirmed: the Layoff details go on to the code page', async () => {
+    api.register.mockRejectedValue({ response: { status: 409, data: { pendingVerification: true } } });
+    renderSignup();
+    fill();
+    fireEvent.click(layoffSwitch());
+    type('Company you left', 'Globex');
+    submit();
+    await screen.findByText('verify page');
+    expect(lastVerifyState).toEqual(expect.objectContaining({ layoff: expect.objectContaining({ company: 'Globex', availableFrom: 'now' }) }));
+  });
+
+  it('an email that already has an account: says to switch Layoff on from the profile', async () => {
+    api.register.mockRejectedValue({ response: { status: 409, data: { error: 'Email already exists' } } });
+    renderSignup();
+    fill();
+    fireEvent.click(layoffSwitch());
+    submit();
+    expect(await screen.findByRole('alert')).toHaveTextContent('This email already has an account. Sign in, then switch on Layoff from your profile.');
   });
 
   it('a company and a recruiter are not offered Layoff', () => {

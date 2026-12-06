@@ -294,7 +294,8 @@ const AuthPage: React.FC = () => {
           } catch (e3) {
             if ((e3 as { response?: { status?: number } })?.response?.status === 503) notice = 'codeNotSent';
           }
-          navigate('/verify', { state: { email, rememberMe: true, returnTo, notice } });
+          // Layoff chosen now is saved once the code proves the inbox.
+          navigate('/verify', { state: { email, rememberMe: true, returnTo, notice, ...(payload.layoff ? { layoff: payload.layoff } : {}) } });
           return;
         }
         if (resp?.status === 409 && resp.data?.guestAccount) {
@@ -319,7 +320,9 @@ const AuthPage: React.FC = () => {
           return;
         }
         const code = (e2 as { response?: { data?: { code?: string } } })?.response?.data?.code;
-        setError(code === 'LAYOFF_INVALID' ? t.layoffInvalid : tr(apiError(e2, t.failCreate)));
+        // An account that already exists can't be marked here: say where Layoff is switched on.
+        const existsWithLayoff = resp?.status === 409 && Boolean(payload.layoff);
+        setError(code === 'LAYOFF_INVALID' ? t.layoffInvalid : existsWithLayoff ? t.layoffExistingAccount : tr(apiError(e2, t.failCreate)));
         setBusy(false);
       }
       return;
