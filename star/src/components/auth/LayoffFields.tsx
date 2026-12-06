@@ -1,4 +1,5 @@
 import React from 'react';
+import JobTitlePicker from './JobTitlePicker';
 import { LAYOFF_REASONS, ymd, thisMonth, inAYear } from './layoffState';
 import type { LayoffState } from './layoffState';
 import type { useAuthText } from '../../i18n/authText';
@@ -62,7 +63,10 @@ const LayoffFields: React.FC<Props> = ({ t, value, onChange, issues }) => {
             </div>
             <div>
               <label htmlFor="layoffJobTitle" style={label}>{t.layoffJobTitle}</label>
-              <input id="layoffJobTitle" name="layoffJobTitle" dir="auto" maxLength={120} autoComplete="organization-title" value={value.jobTitle} onChange={(e) => set('jobTitle', e.target.value)} style={input()} />
+              <JobTitlePicker
+                id="layoffJobTitle" name="layoffJobTitle" lang={t.lang} value={value.jobTitle} onChange={(v) => set('jobTitle', v)}
+                placeholder={t.jobTitlePh} pickFromList={t.jobTitlePickFromList} noMatch={t.jobTitleNoMatch} style={input()}
+              />
             </div>
             <div>
               <label htmlFor="layoffMonth" style={label}>{t.layoffMonth}</label>

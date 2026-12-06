@@ -334,7 +334,8 @@ describe('Layoff (candidates)', () => {
     fill();
     fireEvent.click(layoffSwitch());
     type('Company you left', ' Globex ');
-    type('Your last job title', 'QA Engineer');
+    type('Your last job title', 'qa eng');
+    fireEvent.click(screen.getByRole('option', { name: 'QA Engineer' }));
     type('Layoff month', '2025-10');
     fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'RESTRUCTURING' } });
     fireEvent.click(screen.getByRole('button', { name: 'From a date' }));
@@ -344,6 +345,29 @@ describe('Layoff (candidates)', () => {
     submit();
     await waitFor(() => expect(api.register).toHaveBeenCalled());
     expect(api.register.mock.calls[0][0].layoff).toEqual({ company: 'Globex', jobTitle: 'QA Engineer', date: '2025-10', reason: 'RESTRUCTURING', availableFrom: ymd });
+  });
+
+  it('the last job title is picked from the list, not typed', async () => {
+    renderSignup();
+    fill();
+    fireEvent.click(layoffSwitch());
+    const field = screen.getByLabelText('Your last job title');
+    expect(field).toHaveAttribute('role', 'combobox');
+    // A misspelt title is not taken: leaving the field puts the chosen one back.
+    fireEvent.focus(field);
+    fireEvent.change(field, { target: { value: 'Sofware Engneer' } });
+    expect(screen.getByText('No title matches. Try a shorter or different word.')).toBeInTheDocument();
+    fireEvent.blur(field);
+    expect(field).toHaveValue('');
+    expect(screen.getByRole('status')).toHaveTextContent('Pick a title from the list.');
+    // Typing the exact title is the same as picking it.
+    fireEvent.focus(field);
+    fireEvent.change(field, { target: { value: 'software engineer' } });
+    fireEvent.blur(field);
+    expect(field).toHaveValue('Software Engineer');
+    submit();
+    await waitFor(() => expect(api.register).toHaveBeenCalled());
+    expect(api.register.mock.calls[0][0].layoff).toMatchObject({ jobTitle: 'Software Engineer' });
   });
 
   it('a future month is stopped before sending', async () => {
