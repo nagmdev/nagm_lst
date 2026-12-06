@@ -95,7 +95,7 @@ const termsEn: LegalDoc = {
     {
       id: 'law', title: '10. Law and contact',
       body: [
-        'These terms are governed by the laws of the Arab Republic of Egypt, without limiting any rights the law of your own country gives you as a consumer.',
+        'These terms are governed by the laws of the Kingdom of Saudi Arabia, without limiting any rights the law of your own country gives you as a consumer.',
         OPERATOR.en,
         'Questions: ' + SUPPORT + '.',
       ],
@@ -179,7 +179,7 @@ const termsAr: LegalDoc = {
     {
       id: 'law', title: '10. القانون والتواصل',
       body: [
-        'تخضع هذه الشروط لقوانين جمهورية مصر العربية، دون المساس بأي حقوق يمنحها لك قانون بلدك بصفتك مستهلكاً.',
+        'تخضع هذه الشروط لأنظمة المملكة العربية السعودية، دون المساس بأي حقوق يمنحها لك قانون بلدك بصفتك مستهلكاً.',
         OPERATOR.ar,
         'للاستفسارات: ' + SUPPORT + '.',
       ],
