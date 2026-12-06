@@ -193,8 +193,9 @@ export const authApi = {
         { ...payload, email: payload.email.trim() },
       )
       .then((r) => r.data),
-  verifyEmail: (email: string, otp: string) =>
-    api.post<{ message: string }>('/auth/verify-email', { email: email.trim(), otp }).then((r) => r.data),
+  /** `layoff`: what an unconfirmed account's second sign-up said, saved once the code is right. */
+  verifyEmail: (email: string, otp: string, layoff?: LayoffSignup) =>
+    api.post<{ message: string }>('/auth/verify-email', { email: email.trim(), otp, ...(layoff ? { layoff } : {}) }).then((r) => r.data),
   resend: (email: string) => api.post('/auth/resend-verification', { email: email.trim() }).then((r) => r.data),
   requestPasswordReset: (email: string) =>
     api.post<{ message: string }>('/auth/password/forgot', { email: email.trim() }).then((r) => r.data),

@@ -1,5 +1,6 @@
 import React from 'react';
 import JobTitlePicker from './JobTitlePicker';
+import DateSelect from './DateSelect';
 import { LAYOFF_REASONS, ymd, thisMonth, inAYear } from './layoffState';
 import type { LayoffState } from './layoffState';
 import type { useAuthText } from '../../i18n/authText';
@@ -70,10 +71,10 @@ const LayoffFields: React.FC<Props> = ({ t, value, onChange, issues }) => {
             </div>
             <div>
               <label htmlFor="layoffMonth" style={label}>{t.layoffMonth}</label>
-              <input
-                id="layoffMonth" name="layoffMonth" type="month" min="2000-01" max={thisMonth()} value={value.month}
+              <DateSelect
+                id="layoffMonth" name="layoffMonth" mode="month" minYear={2000} maxYear={Number(thisMonth().slice(0, 4))} value={value.month}
                 aria-invalid={Boolean(issues.month) || undefined} aria-describedby={issues.month ? 'layoffMonth-error' : undefined}
-                onChange={(e) => set('month', e.target.value)} style={input(Boolean(issues.month))}
+                onChange={(v) => set('month', v)} words={t.dateWords} selectStyle={input(Boolean(issues.month))}
               />
               {issues.month && <div id="layoffMonth-error" style={errStyle}>{issues.month}</div>}
             </div>
@@ -94,10 +95,10 @@ const LayoffFields: React.FC<Props> = ({ t, value, onChange, issues }) => {
             {value.availability === 'from' && (
               <div style={{ marginTop: 10 }}>
                 <label htmlFor="layoffFrom" style={label}>{t.layoffFromDate}</label>
-                <input
-                  id="layoffFrom" name="layoffFrom" type="date" min={ymd(new Date())} max={inAYear()} value={value.from}
+                <DateSelect
+                  id="layoffFrom" name="layoffFrom" mode="date" minYear={Number(ymd(new Date()).slice(0, 4))} maxYear={Number(inAYear().slice(0, 4))} value={value.from}
                   aria-invalid={Boolean(issues.from) || undefined} aria-describedby={issues.from ? 'layoffFrom-error' : undefined}
-                  onChange={(e) => set('from', e.target.value)} style={input(Boolean(issues.from))}
+                  onChange={(v) => set('from', v)} words={t.dateWords} selectStyle={input(Boolean(issues.from))}
                 />
                 {issues.from && <div id="layoffFrom-error" style={errStyle}>{issues.from}</div>}
               </div>

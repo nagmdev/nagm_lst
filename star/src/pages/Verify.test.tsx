@@ -166,4 +166,9 @@ describe('Verify — when the code did not go out', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(/تعذّر إرسال الرمز/);
     act(() => setLang('en'));
   });
+  it('sends the Layoff details carried from sign-up with the code', async () => {
+    renderVerify({ email: 'sara@example.com', rememberMe: true, layoff: { company: 'Globex', availableFrom: 'now' } });
+    fireEvent.change(code(), { target: { value: '482913' } });
+    await waitFor(() => expect(api.verifyEmail).toHaveBeenCalledWith('sara@example.com', '482913', { company: 'Globex', availableFrom: 'now' }));
+  });
 });
