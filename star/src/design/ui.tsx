@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { COMPANY } from '../i18n/company';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Link, NavLink } from '../i18n/links';
@@ -342,7 +343,14 @@ export function Footer() {
           ))}
         </div>
         <div className="ns-footer-bottom">
-          <span>{t.footer.rights}</span>
+          <span>
+            {t.footer.rights}
+            <span className="ns-footer-company" data-testid="footer-company">
+              {' '}{t.footer.madeBy}{' '}
+              {lang === 'en' && COMPANY.nameEn ? COMPANY.nameEn : <bdi lang="ar">{COMPANY.nameAr}</bdi>}
+              {COMPANY.crNumber && <>{' · '}{t.footer.cr} <bdi className="ns-mono">{COMPANY.crNumber}</bdi></>}
+            </span>
+          </span>
           <span className="ns-mono" style={{ fontSize: 12 }}>nagm.io · app.nagm.io</span>
         </div>
       </div>

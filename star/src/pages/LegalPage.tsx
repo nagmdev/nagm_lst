@@ -1,15 +1,15 @@
 import { Link } from '../i18n/links';
 import { useLang } from '../i18n/lang';
-import { LEGAL } from '../i18n/legalText';
+import { LEGAL, type LegalDocKey } from '../i18n/legalText';
 import { Shell, Eyebrow, usePageMeta } from '../design/ui';
 
-/** /terms and /privacy: one reading column, a contents list, the other document one click away. */
-export default function LegalPage({ doc }: { doc: 'terms' | 'privacy' }) {
+/** /terms, /privacy and /refund: one reading column, a contents list, the other documents one click away. */
+export default function LegalPage({ doc }: { doc: LegalDocKey }) {
   const lang = useLang();
   const d = LEGAL[doc][lang];
-  const other = doc === 'terms' ? 'privacy' : 'terms';
+  const others = (['terms', 'privacy', 'refund'] as const).filter((k) => k !== doc);
   const ar = lang === 'ar';
-  usePageMeta(doc === 'terms' ? '/terms' : '/privacy');
+  usePageMeta(`/${doc}`);
 
   return (
     <Shell>
@@ -46,7 +46,12 @@ export default function LegalPage({ doc }: { doc: 'terms' | 'privacy' }) {
 
         <p className="ns-body" style={{ marginTop: 40, color: 'var(--ink3)' }}>
           {ar ? 'اقرأ أيضاً: ' : 'See also: '}
-          <Link to={`/${other}`} style={{ color: 'var(--brandInk)', fontWeight: 600 }}>{LEGAL[other][lang].title}</Link>
+          {others.map((o, i) => (
+            <span key={o}>
+              {i > 0 && ' · '}
+              <Link to={`/${o}`} style={{ color: 'var(--brandInk)', fontWeight: 600 }}>{LEGAL[o][lang].title}</Link>
+            </span>
+          ))}
         </p>
       </div>
     </Shell>

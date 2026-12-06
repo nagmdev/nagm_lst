@@ -11,7 +11,7 @@ export interface SitePages {
   CompaniesPage: ComponentType;
   PricingPage: ComponentType;
   AboutPage: ComponentType;
-  LegalPage: ComponentType<{ doc: 'terms' | 'privacy' }>;
+  LegalPage: ComponentType<{ doc: 'terms' | 'privacy' | 'refund' }>;
   NotFoundPage: ComponentType;
   AuthPage: ComponentType;
   Verify: ComponentType;
@@ -67,6 +67,7 @@ export default function AppRoutes({ pages: P }: { pages: SitePages }) {
     <Route key={`${prefix}/about`} path={`${prefix}/about`} element={<P.AboutPage />} />,
     <Route key={`${prefix}/terms`} path={`${prefix}/terms`} element={<P.LegalPage doc="terms" />} />,
     <Route key={`${prefix}/privacy`} path={`${prefix}/privacy`} element={<P.LegalPage doc="privacy" />} />,
+    <Route key={`${prefix}/refund`} path={`${prefix}/refund`} element={<P.LegalPage doc="refund" />} />,
   ];
   return (
     <>

@@ -25,7 +25,7 @@ export interface SiteText {
     theme: string; lang: string; menu: string; close: string;
   };
   footer: {
-    tagline: string[]; rights: string;
+    tagline: string[]; rights: string; madeBy: string; cr: string;
     cols: { head: string; links: { label: string; to: string; ext?: boolean }[] }[];
   };
   home: {
@@ -130,10 +130,12 @@ const ar: SiteText = {
   footer: {
     tagline: ['ملف مهني أوضح.', 'ورحلة توظيف أكثر تنظيمًا.'],
     rights: '© 2026 نجم. جميع الحقوق محفوظة.',
+    madeBy: 'نجم منصة من تطوير',
+    cr: 'سجل تجاري رقم',
     cols: [
       { head: 'الحلول', links: [{ label: 'للباحثين عن عمل', to: '/job-seekers' }, { label: 'للشركات ومسؤولي التوظيف', to: '/companies' }, { label: 'الأسعار', to: '/pricing' }] },
       { head: 'المنصة', links: [{ label: 'الوظائف', to: '/jobs', ext: true }, { label: 'تسجيل الدخول', to: '/login' }, { label: 'إنشاء حساب', to: '/register' }] },
-      { head: 'نجم', links: [{ label: 'عن نجم', to: '/about' }, { label: 'تواصل مع المبيعات', to: 'mailto:sales@nagm.io', ext: true }, { label: 'الدعم', to: 'mailto:support@nagm.io', ext: true }, { label: 'شروط الخدمة', to: '/terms' }, { label: 'سياسة الخصوصية', to: '/privacy' }] },
+      { head: 'نجم', links: [{ label: 'عن نجم', to: '/about' }, { label: 'تواصل مع المبيعات', to: 'mailto:sales@nagm.io', ext: true }, { label: 'الدعم', to: 'mailto:support@nagm.io', ext: true }, { label: 'شروط الخدمة', to: '/terms' }, { label: 'سياسة الخصوصية', to: '/privacy' }, { label: 'سياسة الإلغاء والاسترداد', to: '/refund' }] },
     ],
   },
   home: {
@@ -575,10 +577,12 @@ const en: SiteText = {
   footer: {
     tagline: ['A clearer professional profile.', 'A better-organised hiring journey.'],
     rights: '© 2026 Nagm. All rights reserved.',
+    madeBy: 'Nagm is built by',
+    cr: 'Commercial registration no.',
     cols: [
       { head: 'Solutions', links: [{ label: 'For job seekers', to: '/job-seekers' }, { label: 'For companies and recruiters', to: '/companies' }, { label: 'Pricing', to: '/pricing' }] },
       { head: 'Platform', links: [{ label: 'Jobs', to: '/jobs', ext: true }, { label: 'Log in', to: '/login' }, { label: 'Create an account', to: '/register' }] },
-      { head: 'Nagm', links: [{ label: 'About', to: '/about' }, { label: 'Contact sales', to: 'mailto:sales@nagm.io', ext: true }, { label: 'Support', to: 'mailto:support@nagm.io', ext: true }, { label: 'Terms of Service', to: '/terms' }, { label: 'Privacy Policy', to: '/privacy' }] },
+      { head: 'Nagm', links: [{ label: 'About', to: '/about' }, { label: 'Contact sales', to: 'mailto:sales@nagm.io', ext: true }, { label: 'Support', to: 'mailto:support@nagm.io', ext: true }, { label: 'Terms of Service', to: '/terms' }, { label: 'Privacy Policy', to: '/privacy' }, { label: 'Refund Policy', to: '/refund' }] },
     ],
   },
   home: {
