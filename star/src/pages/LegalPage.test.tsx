@@ -55,8 +55,23 @@ describe('Terms of Service and Privacy Policy', () => {
     renderDoc('refund');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('سياسة الإلغاء والاسترداد');
     const footer = screen.getByRole('contentinfo');
-    expect(within(footer).getByTestId('footer-company')).toHaveTextContent('نجم منصة من تطوير رابطة الحلول الإبداعية');
+    expect(within(footer).getByTestId('footer-company')).toHaveTextContent('نجم منصة من تطوير شركة رابطة الحلول الإبداعية لتقنية المعلومات');
+    expect(within(footer).getByTestId('footer-company')).toHaveTextContent('سجل تجاري رقم 7038755448');
     expect(within(footer).getByRole('link', { name: 'سياسة الإلغاء والاسترداد' })).toHaveAttribute('href', '/refund');
+  });
+
+  it('shows the commercial registration in the footer and names the operator in every legal page (open bugs #19)', () => {
+    for (const doc of ['terms', 'privacy', 'refund'] as const) {
+      act(() => setLang('en'));
+      const en = renderDoc(doc);
+      expect(within(screen.getByRole('contentinfo')).getByTestId('footer-company')).toHaveTextContent('Commercial registration no. 7038755448');
+      expect(screen.getByRole('main')).toHaveTextContent('commercial registration no. 7038755448');
+      en.unmount();
+      act(() => setLang('ar'));
+      const ar = renderDoc(doc);
+      expect(screen.getByRole('main')).toHaveTextContent('بسجل تجاري رقم 7038755448');
+      ar.unmount();
+    }
   });
 
   it('reads in Arabic, right-to-left', () => {
