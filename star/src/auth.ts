@@ -167,6 +167,20 @@ export interface RegisterPayload {
   password: string;
   /** A company signs up with its name. */
   companyName?: string;
+  /** A candidate who was laid off ("Layoff"), with what they chose to share. */
+  layoff?: LayoffSignup;
+}
+
+export const LAYOFF_REASONS = ['RESTRUCTURING', 'COMPANY_CLOSED', 'DEPARTMENT_CLOSED', 'PROJECT_ENDED', 'OTHER'] as const;
+
+export interface LayoffSignup {
+  company?: string;
+  jobTitle?: string;
+  /** "YYYY-MM" */
+  date?: string;
+  reason?: (typeof LAYOFF_REASONS)[number];
+  /** "now" or "YYYY-MM-DD" */
+  availableFrom?: string;
 }
 
 export const authApi = {

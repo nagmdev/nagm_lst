@@ -305,3 +305,95 @@ describe('when the code email does not go out', () => {
     expect(lastVerifyState).toEqual(expect.objectContaining({ notice: 'codeNotSent' }));
   });
 });
+
+describe('Layoff (candidates)', () => {
+  const layoffSwitch = () => screen.getByRole('switch', { name: /Layoff/ });
+
+  it('is one switch, off; the details appear only when it is on', () => {
+    renderSignup();
+    expect(layoffSwitch()).toHaveAttribute('aria-checked', 'false');
+    expect(screen.queryByLabelText('Company you left')).not.toBeInTheDocument();
+    fireEvent.click(layoffSwitch());
+    expect(layoffSwitch()).toHaveAttribute('aria-checked', 'true');
+    for (const l of ['Company you left', 'Your last job title', 'Layoff month', 'Reason']) expect(screen.getByLabelText(l)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Now' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByLabelText('Available from')).not.toBeInTheDocument();
+  });
+
+  it('switched on with nothing else: sends Layoff, available now', async () => {
+    renderSignup();
+    fill();
+    fireEvent.click(layoffSwitch());
+    submit();
+    await waitFor(() => expect(api.register).toHaveBeenCalled());
+    expect(api.register.mock.calls[0][0]).toMatchObject({ role: 'candidate', layoff: { availableFrom: 'now' } });
+  });
+
+  it('sends the details given', async () => {
+    renderSignup();
+    fill();
+    fireEvent.click(layoffSwitch());
+    type('Company you left', ' Globex ');
+    type('Your last job title', 'QA Engineer');
+    type('Layoff month', '2025-10');
+    fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'RESTRUCTURING' } });
+    fireEvent.click(screen.getByRole('button', { name: 'From a date' }));
+    const from = new Date(Date.now() + 10 * 86400000);
+    const ymd = `${from.getFullYear()}-${String(from.getMonth() + 1).padStart(2, '0')}-${String(from.getDate()).padStart(2, '0')}`;
+    type('Available from', ymd);
+    submit();
+    await waitFor(() => expect(api.register).toHaveBeenCalled());
+    expect(api.register.mock.calls[0][0].layoff).toEqual({ company: 'Globex', jobTitle: 'QA Engineer', date: '2025-10', reason: 'RESTRUCTURING', availableFrom: ymd });
+  });
+
+  it('a future month is stopped before sending', async () => {
+    renderSignup();
+    fill();
+    fireEvent.click(layoffSwitch());
+    type('Layoff month', `${new Date().getFullYear() + 2}-01`);
+    submit();
+    expect(await screen.findByText('Pick a month that has passed.')).toBeInTheDocument();
+    expect(api.register).not.toHaveBeenCalled();
+    await waitFor(() => expect(screen.getByLabelText('Layoff month')).toHaveFocus());
+  });
+
+  it('off: nothing about Layoff is sent', async () => {
+    renderSignup();
+    fill();
+    submit();
+    await waitFor(() => expect(api.register).toHaveBeenCalled());
+    expect(api.register.mock.calls[0][0].layoff).toBeUndefined();
+  });
+
+  it('the invitation link from a company opens it on, with the email', () => {
+    renderSignup('/register?email=sara%40example.com&layoff=1');
+    expect(layoffSwitch()).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByLabelText(/^Email/)).toHaveValue('sara@example.com');
+  });
+
+  it('a company and a recruiter are not offered Layoff', () => {
+    renderSignup('/register?role=company&layoff=1');
+    expect(screen.queryByRole('switch', { name: /Layoff/ })).not.toBeInTheDocument();
+  });
+
+  it('a server refusal of the details reads plainly', async () => {
+    api.register.mockRejectedValueOnce({ response: { status: 400, data: { code: 'LAYOFF_INVALID', error: 'Layoff date must be a past month (YYYY-MM).' } } });
+    renderSignup();
+    fill();
+    fireEvent.click(layoffSwitch());
+    submit();
+    expect(await screen.findByText('Check the Layoff details and try again.')).toBeInTheDocument();
+  });
+
+  it('reads in Arabic, the name stays "Layoff"', () => {
+    act(() => setLang('ar'));
+    try {
+      renderSignup();
+      fireEvent.click(screen.getByRole('switch', { name: /Layoff/ }));
+      expect(screen.getByLabelText('الشركة التي غادرتها')).toBeInTheDocument();
+      expect(screen.getByRole('option', { name: 'إعادة هيكلة' })).toBeInTheDocument();
+    } finally {
+      act(() => setLang('en'));
+    }
+  });
+});

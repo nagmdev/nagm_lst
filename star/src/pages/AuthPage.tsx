@@ -3,6 +3,9 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Building2, Check, Eye, EyeOff, Mail, ArrowLeft, ArrowRight, User } from '../design/glyphs';
 import AuthShell from './AuthShell';
 import RoleCards from '../components/auth/RoleCards';
+import LayoffFields from '../components/auth/LayoffFields';
+import { emptyLayoff, layoffIssues, layoffPayload } from '../components/auth/layoffState';
+import type { LayoffState } from '../components/auth/layoffState';
 import { authApi, handoffToApp, apiError, rememberPendingSignIn, planReturnTo, signedInAppUrl } from '../auth';
 import { useBfcacheReset } from '../utils/useBfcacheReset';
 import { signInPasswordIssue } from '../utils/signInPassword';
@@ -138,6 +141,10 @@ const AuthPage: React.FC = () => {
   const invited = /\/invite\//.test(returnTo || '') && Boolean(queryEmail);
 
   const [values, setValues] = useState<Record<string, string>>({ name: '', email: queryEmail, companyName: '', password: '' });
+  // "Layoff" — a candidate's optional switch; the invitation link from a
+  // company that listed them (…&layoff=1) opens it already on.
+  const [layoff, setLayoff] = useState<LayoffState>(() => emptyLayoff(queryParams.get('layoff') === '1'));
+  const offersLayoff = role === 'candidate' && !invited;
 
   // Pre-fill email and role if supplied via query params (e.g. from invite link)
   useEffect(() => {
@@ -250,6 +257,15 @@ const AuthPage: React.FC = () => {
       flashErrors();
       return;
     }
+    if (authMode === 'signup' && offersLayoff) {
+      const bad = layoffIssues(layoff, t);
+      const first = bad.month ? 'layoffMonth' : bad.from ? 'layoffFrom' : null;
+      if (first) {
+        flashErrors();
+        focusInForm(first);
+        return;
+      }
+    }
     setBusy(true);
 
     if (authMode === 'signup') {
@@ -257,6 +273,7 @@ const AuthPage: React.FC = () => {
       // An invited teammate joins the company that invited them.
       const payload: RegisterPayload = { role: invited ? 'recruiter' : role, email, password: values.password, name: values.name.trim() };
       if (role === 'company' && !invited) payload.companyName = values.companyName.trim();
+      if (offersLayoff) payload.layoff = layoffPayload(layoff);
       try {
         const created = await authApi.register(payload);
         // Registration sends an OTP; verify it, then we auto-sign-in and hand off.
@@ -301,7 +318,8 @@ const AuthPage: React.FC = () => {
           navigate({ pathname: '/login', search: location.search }, { replace: true });
           return;
         }
-        setError(tr(apiError(e2, t.failCreate)));
+        const code = (e2 as { response?: { data?: { code?: string } } })?.response?.data?.code;
+        setError(code === 'LAYOFF_INVALID' ? t.layoffInvalid : tr(apiError(e2, t.failCreate)));
         setBusy(false);
       }
       return;
@@ -486,6 +504,7 @@ const AuthPage: React.FC = () => {
           type: 'email', placeholder: company ? 'you@company.com' : 'you@example.com', autoComplete: 'email', icon: <Mail size={15} />, readOnly: invited,
         })}
         {passwordField('password', t.password, 'new-password')}
+        {offersLayoff && <LayoffFields t={t} value={layoff} onChange={setLayoff} issues={layoffIssues(layoff, t)} />}
         {consent()}
       </>
     );
