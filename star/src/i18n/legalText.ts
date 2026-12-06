@@ -1,4 +1,5 @@
 import type { Lang } from './lang';
+import { COMPANY } from './company';
 
 /**
  * The Terms of Service, the Privacy Policy and the Refund Policy, in Arabic and English.
@@ -10,7 +11,12 @@ import type { Lang } from './lang';
 export interface LegalSection { id: string; title: string; body: string[]; list?: string[] }
 export interface LegalDoc { title: string; updated: string; intro: string; sections: LegalSection[] }
 
-const UPDATED = { ar: '25 أكتوبر 2026', en: '25 October 2026' };
+const UPDATED = { ar: '6 ديسمبر 2026', en: '6 December 2026' };
+/** Who runs Nagm: the registered company and its commercial registration (open bugs #19). */
+const OPERATOR = {
+  en: `Nagm is operated by ${COMPANY.nameEn || COMPANY.nameAr}, a company registered in the Kingdom of Saudi Arabia, commercial registration no. ${COMPANY.crNumber}.`,
+  ar: `يدير نجم ${COMPANY.nameAr}، المسجّلة في المملكة العربية السعودية بسجل تجاري رقم ${COMPANY.crNumber}.`,
+};
 const SUPPORT = 'support@nagm.io';
 
 const termsEn: LegalDoc = {
@@ -90,6 +96,7 @@ const termsEn: LegalDoc = {
       id: 'law', title: '10. Law and contact',
       body: [
         'These terms are governed by the laws of the Arab Republic of Egypt, without limiting any rights the law of your own country gives you as a consumer.',
+        OPERATOR.en,
         'Questions: ' + SUPPORT + '.',
       ],
     },
@@ -173,6 +180,7 @@ const termsAr: LegalDoc = {
       id: 'law', title: '10. القانون والتواصل',
       body: [
         'تخضع هذه الشروط لقوانين جمهورية مصر العربية، دون المساس بأي حقوق يمنحها لك قانون بلدك بصفتك مستهلكاً.',
+        OPERATOR.ar,
         'للاستفسارات: ' + SUPPORT + '.',
       ],
     },
@@ -270,6 +278,7 @@ const privacyEn: LegalDoc = {
       id: 'changes', title: '11. Changes and contact',
       body: [
         'We will update this policy when our practices change, and tell you in the app or by email when a change matters.',
+        OPERATOR.en + ' It is responsible for your personal information under this policy.',
         'Questions or requests about your data: ' + SUPPORT + '.',
       ],
     },
@@ -367,6 +376,7 @@ const privacyAr: LegalDoc = {
       id: 'changes', title: '11. التعديلات والتواصل',
       body: [
         'سنحدّث هذه السياسة عند تغيّر ممارساتنا، ونخبرك داخل التطبيق أو بالبريد الإلكتروني عندما يكون التعديل جوهرياً.',
+        OPERATOR.ar + ' وهي المسؤولة عن بياناتك الشخصية وفق هذه السياسة.',
         'للاستفسارات أو الطلبات المتعلقة ببياناتك: ' + SUPPORT + '.',
       ],
     },
@@ -422,7 +432,7 @@ const refundEn: LegalDoc = {
     },
     {
       id: 'contact', title: '6. Questions',
-      body: ['For any question about a charge, an invoice or a refund: ' + SUPPORT + '.'],
+      body: ['For any question about a charge, an invoice or a refund: ' + SUPPORT + '.', OPERATOR.en],
     },
   ],
 };
@@ -469,7 +479,7 @@ const refundAr: LegalDoc = {
     },
     {
       id: 'contact', title: '6. الاستفسارات',
-      body: ['لأي سؤال عن عملية خصم أو فاتورة أو استرداد: ' + SUPPORT + '.'],
+      body: ['لأي سؤال عن عملية خصم أو فاتورة أو استرداد: ' + SUPPORT + '.', OPERATOR.ar],
     },
   ],
 };
