@@ -74,6 +74,17 @@ describe('Terms of Service and Privacy Policy', () => {
     }
   });
 
+  it('puts the terms under Saudi law, where the company is registered', () => {
+    act(() => setLang('en'));
+    const en = renderDoc('terms');
+    expect(screen.getByRole('main')).toHaveTextContent('governed by the laws of the Kingdom of Saudi Arabia');
+    expect(screen.getByRole('main')).not.toHaveTextContent('Arab Republic of Egypt');
+    en.unmount();
+    act(() => setLang('ar'));
+    renderDoc('terms');
+    expect(screen.getByRole('main')).toHaveTextContent('تخضع هذه الشروط لأنظمة المملكة العربية السعودية');
+  });
+
   it('reads in Arabic, right-to-left', () => {
     act(() => setLang('ar'));
     renderDoc('privacy');
