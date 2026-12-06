@@ -1,7 +1,7 @@
 import type { Lang } from './lang';
 
 /**
- * The Terms of Service and the Privacy Policy, in Arabic and English.
+ * The Terms of Service, the Privacy Policy and the Refund Policy, in Arabic and English.
  *
  * Written from what the platform actually does (see backend: auth, billing,
  * AI features, storage, account deletion). When a practice changes, change the
@@ -68,7 +68,7 @@ const termsEn: LegalDoc = {
         'If a renewal cannot be charged, you have 3 days to pay before the plan ends.',
         'Changing plan in the middle of a period credits the unused time of your current plan against the new one.',
         'Card payments are processed by Paymob, and instalments by Tamara under its own terms. Nagm never sees or stores your full card number.',
-        'Payments are not refundable except where the law requires it, or where Nagm agrees to a refund (for example, a duplicate or mistaken charge). Write to ' + SUPPORT + ' about a charge.',
+        'Payments are not refundable except where the law requires it, or where Nagm agrees to a refund (for example, a duplicate or mistaken charge). Write to ' + SUPPORT + ' about a charge. The Refund and Cancellation Policy (nagm.io/en/refund) explains how.',
       ],
     },
     {
@@ -151,7 +151,7 @@ const termsAr: LegalDoc = {
         'إذا تعذّر تحصيل التجديد فأمامك 3 أيام للدفع قبل انتهاء الخطة.',
         'عند تغيير الخطة في منتصف المدة، تُخصم قيمة الوقت غير المستخدم من خطتك الحالية من سعر الخطة الجديدة.',
         'تتم المدفوعات بالبطاقة عبر Paymob، والتقسيط عبر تمارا وفق شروطها. ولا يطّلع نجم على رقم بطاقتك كاملاً ولا يحفظه.',
-        'المدفوعات غير قابلة للاسترداد إلا حيث يوجب القانون ذلك، أو حيث يوافق نجم على الاسترداد (مثل الخصم المكرر أو الخاطئ). راسلنا على ' + SUPPORT + ' بخصوص أي عملية خصم.',
+        'المدفوعات غير قابلة للاسترداد إلا حيث يوجب القانون ذلك، أو حيث يوافق نجم على الاسترداد (مثل الخصم المكرر أو الخاطئ). راسلنا على ' + SUPPORT + ' بخصوص أي عملية خصم، وتشرح سياسة الإلغاء والاسترداد (nagm.io/refund) الخطوات.',
       ],
     },
     {
@@ -373,7 +373,111 @@ const privacyAr: LegalDoc = {
   ],
 };
 
-export const LEGAL: Record<'terms' | 'privacy', Record<Lang, LegalDoc>> = {
+
+/**
+ * The refund policy (open bugs #21). It restates the billing terms (section 6)
+ * and says how each payment method is refunded, as the billing service does it:
+ * full or partial refunds go back through the way the person paid (Paymob card,
+ * Tamara, or the bank account a transfer came from).
+ */
+const refundEn: LegalDoc = {
+  title: 'Refund and Cancellation Policy',
+  updated: UPDATED.en,
+  intro: 'This policy explains how you can cancel a paid Nagm plan and when a payment can be refunded. It is part of the Terms of Service.',
+  sections: [
+    {
+      id: 'cancel', title: '1. Cancelling a plan',
+      body: ['You can cancel a paid plan at any time from Plan & billing in your account, or by writing to ' + SUPPORT + '.'],
+      list: [
+        'Cancelling stops the next renewal. Nothing more is charged after you cancel.',
+        'Your plan stays active until the end of the period you already paid for, then your account returns to the free plan. Your profile, CVs, jobs and data stay in your account.',
+        'Changing to another plan in the middle of a period credits the unused time of your current plan against the new one.',
+      ],
+    },
+    {
+      id: 'refunds', title: '2. When a payment is refunded',
+      body: ['Plans give access to digital services as soon as they are paid, so payments are not refundable once a period has started, except:'],
+      list: [
+        'a duplicate charge, or a charge taken by mistake or for the wrong amount;',
+        'a payment taken for a plan that did not work because of a fault on our side that we could not fix;',
+        'any case where the consumer-protection law of your country gives you a right to a refund.',
+      ],
+    },
+    {
+      id: 'how', title: '3. How to ask for a refund',
+      body: ['Write to ' + SUPPORT + ' from the email address of your account, with the invoice number (shown in Plan & billing and on the invoice email) and the reason. We reply with our decision, and if a refund is due we may refund the whole amount or part of it, for example the unused part of the period.'],
+    },
+    {
+      id: 'method', title: '4. Where the money goes back',
+      body: ['A refund always goes back the way you paid:'],
+      list: [
+        'Card payments (processed by Paymob) go back to the same card. Your bank decides how long it takes to show on your statement.',
+        'Tamara instalment payments are refunded through Tamara, which adjusts or cancels your remaining instalments under its own terms.',
+        'Bank transfers are refunded by transfer to the account the payment came from.',
+      ],
+    },
+    {
+      id: 'after', title: '5. After a refund',
+      body: ['If the whole payment for the current period is refunded, the plan it paid for ends and your account returns to the free plan. A tax invoice that was refunded is shown as refunded in Plan & billing.'],
+    },
+    {
+      id: 'contact', title: '6. Questions',
+      body: ['For any question about a charge, an invoice or a refund: ' + SUPPORT + '.'],
+    },
+  ],
+};
+
+const refundAr: LegalDoc = {
+  title: 'سياسة الإلغاء والاسترداد',
+  updated: UPDATED.ar,
+  intro: 'توضّح هذه السياسة كيف تلغي خطة مدفوعة في نجم، ومتى يمكن استرداد المبلغ المدفوع. وهي جزء من شروط الخدمة.',
+  sections: [
+    {
+      id: 'cancel', title: '1. إلغاء الخطة',
+      body: ['يمكنك إلغاء الخطة المدفوعة في أي وقت من صفحة «الخطة والفوترة» في حسابك، أو بمراسلتنا على ' + SUPPORT + '.'],
+      list: [
+        'الإلغاء يوقف التجديد القادم، ولا يُخصم أي مبلغ بعده.',
+        'تبقى خطتك فعّالة حتى نهاية المدة التي دفعتها، ثم يعود حسابك إلى الخطة المجانية، وتبقى بياناتك وملفك وسيرك الذاتية ووظائفك في حسابك.',
+        'عند تغيير الخطة في منتصف المدة، يُحتسب الوقت غير المستخدم من خطتك الحالية لصالح الخطة الجديدة.',
+      ],
+    },
+    {
+      id: 'refunds', title: '2. متى يُسترد المبلغ',
+      body: ['الخطط تمنحك خدمات رقمية فور الدفع، لذلك لا تُسترد المدفوعات بعد بدء المدة، إلا في الحالات التالية:'],
+      list: [
+        'الخصم المكرر، أو الخصم الذي تم بالخطأ أو بمبلغ غير صحيح؛',
+        'دفعة لخطة لم تعمل بسبب خلل من جهتنا لم نتمكن من إصلاحه؛',
+        'أي حالة يمنحك فيها قانون حماية المستهلك في بلدك حق الاسترداد.',
+      ],
+    },
+    {
+      id: 'how', title: '3. كيف تطلب الاسترداد',
+      body: ['راسلنا على ' + SUPPORT + ' من البريد الإلكتروني المسجّل في حسابك، مع رقم الفاتورة (يظهر في «الخطة والفوترة» وفي بريد الفاتورة) وسبب الطلب. سنرد عليك بقرارنا، وإذا استحق الاسترداد فقد نرد المبلغ كاملاً أو جزءاً منه، مثل الجزء غير المستخدم من المدة.'],
+    },
+    {
+      id: 'method', title: '4. إلى أين يعود المبلغ',
+      body: ['يعود المبلغ دائماً بالطريقة نفسها التي دفعت بها:'],
+      list: [
+        'الدفع بالبطاقة (عبر Paymob): يعود إلى البطاقة نفسها، ويحدد البنك المدة التي يستغرقها ظهوره في كشف الحساب.',
+        'الدفع بالتقسيط عبر تمارا: يُسترد من خلال تمارا، التي تعدّل أقساطك المتبقية أو تلغيها وفق شروطها.',
+        'التحويل البنكي: يُرد بتحويل إلى الحساب الذي جاءت منه الدفعة.',
+      ],
+    },
+    {
+      id: 'after', title: '5. بعد الاسترداد',
+      body: ['إذا استُرد كامل المبلغ المدفوع عن المدة الحالية، تنتهي الخطة التي دُفع عنها ويعود حسابك إلى الخطة المجانية، وتظهر الفاتورة الضريبية المستردة بحالة «مستردة» في «الخطة والفوترة».'],
+    },
+    {
+      id: 'contact', title: '6. الاستفسارات',
+      body: ['لأي سؤال عن عملية خصم أو فاتورة أو استرداد: ' + SUPPORT + '.'],
+    },
+  ],
+};
+
+export type LegalDocKey = 'terms' | 'privacy' | 'refund';
+
+export const LEGAL: Record<LegalDocKey, Record<Lang, LegalDoc>> = {
   terms: { en: termsEn, ar: termsAr },
   privacy: { en: privacyEn, ar: privacyAr },
+  refund: { en: refundEn, ar: refundAr },
 };

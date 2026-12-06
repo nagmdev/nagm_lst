@@ -5,7 +5,7 @@ import LegalPage from './LegalPage';
 import { LEGAL } from '../i18n/legalText';
 import { setLang } from '../i18n/lang';
 
-const renderDoc = (doc: 'terms' | 'privacy') =>
+const renderDoc = (doc: 'terms' | 'privacy' | 'refund') =>
   render(
     <MemoryRouter initialEntries={[`/${doc}`]}>
       <LegalPage doc={doc} />
@@ -15,7 +15,7 @@ const renderDoc = (doc: 'terms' | 'privacy') =>
 describe('Terms of Service and Privacy Policy', () => {
   beforeEach(() => act(() => setLang('en')));
 
-  it.each(['terms', 'privacy'] as const)('%s: every section is listed in the contents and links to its heading', (doc) => {
+  it.each(['terms', 'privacy', 'refund'] as const)('%s: every section is listed in the contents and links to its heading', (doc) => {
     renderDoc(doc);
     const d = LEGAL[doc].en;
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(d.title);
@@ -37,6 +37,26 @@ describe('Terms of Service and Privacy Policy', () => {
     const footer = screen.getByRole('contentinfo');
     expect(within(footer).getByRole('link', { name: 'Terms of Service' })).toHaveAttribute('href', '/en/terms');
     expect(within(footer).getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', '/en/privacy');
+    expect(within(footer).getByRole('link', { name: 'Refund Policy' })).toHaveAttribute('href', '/en/refund');
+  });
+
+  it('has a refund and cancellation policy that links to the other documents (open bugs #21)', () => {
+    renderDoc('refund');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Refund and Cancellation Policy');
+    expect(screen.getByRole('heading', { level: 2, name: '4. Where the money goes back' })).toBeInTheDocument();
+    expect(screen.getByText(/Bank transfers are refunded by transfer/)).toBeInTheDocument();
+    const main = screen.getByRole('main');
+    expect(within(main).getByRole('link', { name: 'Terms of Service' })).toHaveAttribute('href', '/en/terms');
+    expect(within(main).getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', '/en/privacy');
+  });
+
+  it('names the company behind Nagm in the footer, in Arabic too (open bugs #18)', () => {
+    act(() => setLang('ar'));
+    renderDoc('refund');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('سياسة الإلغاء والاسترداد');
+    const footer = screen.getByRole('contentinfo');
+    expect(within(footer).getByTestId('footer-company')).toHaveTextContent('نجم منصة من تطوير رابطة الحلول الإبداعية');
+    expect(within(footer).getByRole('link', { name: 'سياسة الإلغاء والاسترداد' })).toHaveAttribute('href', '/refund');
   });
 
   it('reads in Arabic, right-to-left', () => {

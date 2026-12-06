@@ -23,7 +23,7 @@ export const readSaved = (): Lang => {
  * and cross-link both. Sign-in and sign-up pages keep a single address and
  * follow the visitor's saved choice.
  */
-export const PAGE_PATHS = ['/', '/job-seekers', '/companies', '/pricing', '/about', '/terms', '/privacy'] as const;
+export const PAGE_PATHS = ['/', '/job-seekers', '/companies', '/pricing', '/about', '/terms', '/privacy', '/refund'] as const;
 export type PagePath = (typeof PAGE_PATHS)[number];
 
 /** Split a pathname into its language and the page it names, or null for any other path. */

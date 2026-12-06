@@ -1,6 +1,6 @@
 import type { Lang, PagePath } from '../i18n/lang';
 import { pagePath, PAGE_PATHS } from '../i18n/lang';
-import { LEGAL } from '../i18n/legalText';
+import { LEGAL, type LegalDocKey } from '../i18n/legalText';
 import { siteText } from '../i18n/siteText';
 
 /**
@@ -27,7 +27,7 @@ const X_HANDLE = '@Nagm_2025';
 
 interface PageCopy { title: string; description: string }
 
-const legal = (doc: 'terms' | 'privacy', lang: Lang, description: string): PageCopy => ({
+const legal = (doc: LegalDocKey, lang: Lang, description: string): PageCopy => ({
   title: `${LEGAL[doc][lang].title} | ${lang === 'ar' ? 'نجم' : 'Nagm'}`,
   description,
 });
@@ -92,6 +92,10 @@ const COPY: Record<PagePath, Record<Lang, PageCopy>> = {
   '/privacy': {
     ar: legal('privacy', 'ar', 'سياسة خصوصية نجم: ما البيانات التي نجمعها ولماذا، ومع من نشاركها، وكيف نحميها، وحقوقك في الوصول إليها وتصحيحها وحذفها.'),
     en: legal('privacy', 'en', 'Nagm Privacy Policy: what data we collect and why, who we share it with, how we protect it, and your rights to access, correct and delete it.'),
+  },
+  '/refund': {
+    ar: legal('refund', 'ar', 'سياسة الإلغاء والاسترداد في نجم: كيف تلغي خطتك المدفوعة، ومتى يُسترد المبلغ، وكيف تطلبه، وإلى أين يعود حسب طريقة الدفع.'),
+    en: legal('refund', 'en', 'Nagm refund and cancellation policy: how to cancel a paid plan, when a payment is refunded, how to ask, and where the money goes back.'),
   },
 };
 

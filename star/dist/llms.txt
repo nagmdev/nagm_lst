@@ -1,0 +1,64 @@
+# Nagm (نجم)
+
+> Nagm is an AI-powered hiring platform: a profile, CV builder and job match analysis for job seekers, plus hiring tools for companies.
+
+Nagm is used by job seekers to build a professional profile and CV, check how well their CV matches a job (ATS check), practise interviews and apply to jobs; and by companies and independent recruiters to post jobs, review applicants with AI match analysis, run hiring stages as a team and track hiring analytics.
+
+- Website: https://nagm.io (Arabic) and https://nagm.io/en (English)
+- App: https://app.nagm.io (sign-in, jobs board, candidate and hiring workspaces)
+- Markets: Egypt (EGP), Saudi Arabia (SAR), United Arab Emirates (AED); US dollars elsewhere
+- Languages: Arabic (default, right-to-left) and English
+- Contact: support@nagm.io (support), sales@nagm.io (sales)
+- Social: [Facebook](https://www.facebook.com/nagmio2025), [Instagram](https://www.instagram.com/nagm._2025), [YouTube](https://www.youtube.com/@Nagm-io), [X](https://x.com/Nagm_2025)
+
+## Pages (English)
+- [Nagm | AI hiring platform for job seekers and companies](https://nagm.io/en): Nagm is an AI-powered hiring platform: a profile, CV builder and job match analysis for job seekers, plus hiring tools for companies.
+- [Nagm for job seekers | CV builder, ATS check and jobs](https://nagm.io/en/job-seekers): Build your profile and CV with Nagm, see how well you match a job, practise interviews and track every application in one place.
+- [Nagm for companies | AI applicant tracking and hiring](https://nagm.io/en/companies): Post jobs with Nagm, review candidates with AI match analysis, and run hiring stages, your team and your candidate base in one place.
+- [Nagm pricing | Plans for job seekers and companies](https://nagm.io/en/pricing): Nagm plans for job seekers, recruiters and companies: start free, then pay monthly or yearly in your currency in Egypt, Saudi Arabia or the UAE.
+- [About Nagm | The Arabic-first AI hiring platform](https://nagm.io/en/about): About Nagm: an Arabic-first hiring platform that helps job seekers show what they can do and helps companies find the right candidates.
+- [Terms of Service | Nagm](https://nagm.io/en/terms): Nagm Terms of Service: the rules for using nagm.io and app.nagm.io, including accounts, subscriptions and payments, and what you post.
+- [Privacy Policy | Nagm](https://nagm.io/en/privacy): Nagm Privacy Policy: what data we collect and why, who we share it with, how we protect it, and your rights to access, correct and delete it.
+- [Refund and Cancellation Policy | Nagm](https://nagm.io/en/refund): Nagm refund and cancellation policy: how to cancel a paid plan, when a payment is refunded, how to ask, and where the money goes back.
+
+## الصفحات (العربية)
+- [نجم | منصة توظيف بالذكاء الاصطناعي للباحثين عن عمل والشركات](https://nagm.io/): نجم منصة توظيف عربية بالذكاء الاصطناعي: ملف مهني وسيرة ذاتية وتحليل توافق للباحثين عن عمل، وأدوات توظيف للشركات في مكان واحد.
+- [نجم للباحثين عن عمل | سيرة ذاتية وفحص ATS ووظائف](https://nagm.io/job-seekers): أنشئ ملفك المهني وسيرتك الذاتية مع نجم، وحلّل توافقك مع متطلبات الوظائف، وتدرّب على المقابلات، وتابع طلباتك في مكان واحد.
+- [نجم للشركات | نظام توظيف ATS وفرز المرشحين بالذكاء الاصطناعي](https://nagm.io/companies): انشر وظائفك مع نجم، وراجع المرشحين بتحليل توافق بالذكاء الاصطناعي، وأدِر مراحل التوظيف وفريقك وقاعدة مرشحيك في مكان واحد.
+- [أسعار نجم | باقات للباحثين عن عمل والشركات](https://nagm.io/pricing): باقات نجم للباحثين عن عمل ومسؤولي التوظيف والشركات: ابدأ مجانًا، ثم ادفع شهريًا أو سنويًا بعملتك في مصر والسعودية والإمارات.
+- [عن نجم | منصة التوظيف العربية بالذكاء الاصطناعي](https://nagm.io/about): تعرّف على نجم: منصة توظيف عربية تساعد الباحثين عن عمل على إظهار قدراتهم، وتساعد الشركات على الوصول إلى المرشحين الأنسب.
+- [شروط الخدمة | نجم](https://nagm.io/terms): شروط خدمة نجم: القواعد التي تحكم استخدامك لموقع nagm.io وتطبيق app.nagm.io، والحسابات، والاشتراكات والدفع، والمحتوى الذي تنشره.
+- [سياسة الخصوصية | نجم](https://nagm.io/privacy): سياسة خصوصية نجم: ما البيانات التي نجمعها ولماذا، ومع من نشاركها، وكيف نحميها، وحقوقك في الوصول إليها وتصحيحها وحذفها.
+- [سياسة الإلغاء والاسترداد | نجم](https://nagm.io/refund): سياسة الإلغاء والاسترداد في نجم: كيف تلغي خطتك المدفوعة، ومتى يُسترد المبلغ، وكيف تطلبه، وإلى أين يعود حسب طريقة الدفع.
+
+## Frequently asked questions
+### What is Nagm?
+Nagm (نجم) is an Arabic-first, AI-powered hiring platform that brings job seekers and companies together: a professional profile, CV builder, job match analysis and interview practice for candidates, and job posting, applicant management and hiring stages for companies and recruiters. It works in Arabic and English at nagm.io and app.nagm.io.
+### Is Nagm free?
+You can start for free: there is a free plan for job seekers, one for recruiters and one for companies. Paid plans raise the limits and add features, billed monthly or yearly; yearly costs less than 12 monthly payments.
+### What is Nagm's ATS check?
+The ATS check uses AI to analyse your CV against the requirements of a specific job, then shows your match score and clear recommendations to improve your CV before you apply.
+### What does Nagm offer companies and recruiters?
+Job posting, applicant review with AI match analysis, hiring stages, a searchable candidate base that resurfaces past applicants, team collaboration with notes, mentions and permissions, and hiring analytics with Excel export.
+### Which countries and currencies does Nagm support?
+Prices are shown in Egyptian pounds in Egypt, Saudi riyals in Saudi Arabia and UAE dirhams in the UAE, with VAT included, and in US dollars everywhere else. Every visitor sees their own country’s prices only, and an account keeps the country it signed up in. In Saudi Arabia and the UAE monthly and yearly plans can be paid with Tamara.
+### Is my data safe on Nagm?
+Our Privacy Policy explains what we collect and why, who we share it with, and your right to access, correct and delete your data. Payments go through certified payment gateways, and your card details are never stored on Nagm servers.
+
+## أسئلة شائعة
+### ما هو نجم؟
+نجم (Nagm) منصة توظيف عربية مدعومة بالذكاء الاصطناعي تجمع الباحثين عن عمل والشركات في مكان واحد: ملف مهني وإنشاء سيرة ذاتية وتحليل توافق مع الوظائف وتدريب على المقابلات للمرشحين، ونشر الوظائف وإدارة المتقدمين ومراحل التوظيف للشركات ومسؤولي التوظيف. تعمل بالعربية والإنجليزية على nagm.io وapp.nagm.io.
+### هل نجم مجاني؟
+يمكنك البدء مجانًا: هناك باقة مجانية للباحثين عن عمل، وأخرى لمسؤولي التوظيف، وأخرى للشركات. الباقات المدفوعة ترفع الحدود وتضيف مزايا، وتُدفع شهريًا أو سنويًا، والسنوي أوفر من 12 دفعة شهرية.
+### ما هو فحص ATS في نجم؟
+فحص ATS يحلّل سيرتك الذاتية بالذكاء الاصطناعي أمام متطلبات وظيفة محددة، ويعرض درجة توافقك وتوصيات واضحة لتحسين سيرتك قبل أن تتقدّم.
+### ماذا يقدم نجم للشركات ومسؤولي التوظيف؟
+نشر الوظائف، ومراجعة المتقدمين بتحليل توافق بالذكاء الاصطناعي، وإدارة مراحل التوظيف، وقاعدة مرشحين قابلة للبحث مع إعادة اكتشاف المتقدمين السابقين، والتعاون مع الفريق بالملاحظات والإشارات والصلاحيات، وتحليلات التوظيف والتصدير إلى Excel.
+### في أي دول يعمل نجم وبأي عملة؟
+تُعرض الأسعار بالجنيه المصري في مصر، وبالريال السعودي في السعودية، وبالدرهم الإماراتي في الإمارات، شاملة ضريبة القيمة المضافة، وبالدولار الأمريكي في باقي الدول. وتظهر لكل زائر أسعار بلده فقط، وتبقى دولة الحساب كما سُجّل. وفي السعودية والإمارات يمكن تقسيط الاشتراك الشهري أو السنوي عبر تمارا.
+### هل بياناتي آمنة على نجم؟
+نشرح في سياسة الخصوصية ما نجمعه ولماذا ومع من نشاركه، وحقك في الوصول إلى بياناتك وتصحيحها وحذفها. ويتم الدفع عبر بوابات دفع معتمدة، ولا تُحفظ بيانات بطاقتك على خوادم نجم.
+
+## Optional
+- [Full text of every page](https://nagm.io/llms-full.txt)
+- [Sitemap](https://nagm.io/sitemap.xml)
