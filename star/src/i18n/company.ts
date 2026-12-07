@@ -8,8 +8,8 @@
 export const COMPANY = {
   /** The company's name as registered (Arabic). */
   nameAr: 'شركة رابطة الحلول الإبداعية لتقنية المعلومات',
-  /** The official English name. Until it is set, the English site shows the Arabic name. */
-  nameEn: '',
+  /** The English name, as the company's bank (Riyad Bank IBAN letter) spells it. */
+  nameEn: 'Rabita Alhalloul Alibdaia',
   /** Commercial registration (سجل تجاري) number. Empty: the line is hidden. */
   crNumber: '7038755448',
 };
