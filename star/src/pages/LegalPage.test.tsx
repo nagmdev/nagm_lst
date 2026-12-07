@@ -66,6 +66,9 @@ describe('Terms of Service and Privacy Policy', () => {
       const en = renderDoc(doc);
       expect(within(screen.getByRole('contentinfo')).getByTestId('footer-company')).toHaveTextContent('Commercial registration no. 7038755448');
       expect(screen.getByRole('main')).toHaveTextContent('commercial registration no. 7038755448');
+      // The English pages use the English name (from the bank's IBAN letter), not the Arabic one.
+      expect(within(screen.getByRole('contentinfo')).getByTestId('footer-company')).toHaveTextContent('Rabita Alhalloul Alibdaia');
+      expect(screen.getByRole('main')).toHaveTextContent('Nagm is operated by Rabita Alhalloul Alibdaia');
       en.unmount();
       act(() => setLang('ar'));
       const ar = renderDoc(doc);
