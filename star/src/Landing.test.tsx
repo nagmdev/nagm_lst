@@ -56,7 +56,14 @@ describe('home page', () => {
   });
 
   it('teases four plans with the approved list prices and links to the full pricing page', () => {
+    // The first guess at the market comes from the clock's time zone: pin it,
+    // or a machine set to Cairo sees EGP prices here (sheet #220).
+    const real = Intl.DateTimeFormat.prototype.resolvedOptions;
+    const tz = vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockImplementation(function (this: Intl.DateTimeFormat) {
+      return { ...real.call(this), timeZone: 'UTC' };
+    });
     renderHome();
+    tz.mockRestore();
     const plans = screen.getByRole('link', { name: /Compare all plans and prices/ });
     expect(plans).toHaveAttribute('href', '/en/pricing');
     const growth = screen.getByRole('article', { name: 'Growth' });

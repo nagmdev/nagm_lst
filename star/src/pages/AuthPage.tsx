@@ -120,6 +120,8 @@ const AuthPage: React.FC = () => {
 
   // Forgot password flow
   const [forgotMode, setForgotMode] = useState<'none' | 'request' | 'reset'>('none');
+  // Which reset field the error is about, so only that one reads as invalid (sheet #219).
+  const [resetBad, setResetBad] = useState<'otp' | 'password' | null>(null);
   const [forgotEmail, setForgotEmail] = useState('');
   const [forgotOtp, setForgotOtp] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -675,15 +677,18 @@ const AuthPage: React.FC = () => {
     if (forgotBusy) return;
     setForgotErr('');
     setForgotMsg('');
+    setResetBad(null);
     const cleanedOtp = forgotOtp.replace(/\D/g, '').trim();
     if (!cleanedOtp || cleanedOtp.length !== 6) {
       setForgotErr(t.enterCode);
+      setResetBad('otp');
       focusInForm('reset-otp-input');
       return;
     }
     const pwIssue = passwordIssue(newPassword, t);
     if (pwIssue) {
       setForgotErr(pwIssue);
+      setResetBad('password');
       focusInForm('reset-new-password');
       return;
     }
@@ -817,9 +822,10 @@ const AuthPage: React.FC = () => {
               data-form-type="other"
               maxLength={6}
               value={forgotOtp}
-              onChange={(e) => setForgotOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              onChange={(e) => { setForgotOtp(e.target.value.replace(/\D/g, '').slice(0, 6)); if (resetBad === 'otp') setResetBad(null); }}
               placeholder="123456"
               required
+              aria-invalid={resetBad === 'otp' || undefined}
               aria-describedby={forgotErr ? 'forgot-error' : undefined}
               className="ng-auth-field"
               style={{ ...plainInput, fontSize: 18, fontWeight: 700, letterSpacing: '.25em', textAlign: 'center' }}
@@ -851,10 +857,12 @@ const AuthPage: React.FC = () => {
                 type={showPwd['resetNewPassword'] ? 'text' : 'password'}
                 dir="ltr"
                 value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
+                onChange={(e) => { setNewPassword(e.target.value); if (resetBad === 'password') setResetBad(null); }}
                 autoComplete="new-password"
                 placeholder={t.newPasswordPlaceholder}
                 required
+                aria-invalid={resetBad === 'password' || undefined}
+                aria-describedby={forgotErr ? 'forgot-error' : undefined}
                 className="ng-auth-field"
                 style={{ ...plainInput, ...pad(14, 42), textAlign: t.isAr ? 'right' : undefined }}
               />
@@ -953,10 +961,26 @@ const AuthPage: React.FC = () => {
       }
     >
       {/* Sign Up / Log In tabs */}
-      <div role="tablist" aria-label={t.authModeLabel} style={{ display: 'flex', background: 'var(--hover)', borderRadius: 12, padding: 4, marginBottom: 22 }}>
+      {/* Arrow keys (and Home/End) move between the two tabs, as in any tab list (sheet #219). */}
+      <div
+        role="tablist" aria-label={t.authModeLabel}
+        onKeyDown={(e) => {
+          if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+          e.preventDefault();
+          const modes: AuthMode[] = ['signup', 'login'];
+          const rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
+          const i = modes.indexOf(authMode);
+          const n = e.key === 'Home' ? 0 : e.key === 'End' ? modes.length - 1 : (i + ((e.key === 'ArrowRight') !== rtl ? 1 : -1) + modes.length) % modes.length;
+          setForgotMode('none');
+          switchMode(modes[n]);
+          const tabs = e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+          requestAnimationFrame(() => tabs[n]?.focus());
+        }}
+        style={{ display: 'flex', background: 'var(--hover)', borderRadius: 12, padding: 4, marginBottom: 22 }}
+      >
         {(['signup', 'login'] as AuthMode[]).map((mode) => (
           <button
-            key={mode} type="button" role="tab" aria-selected={authMode === mode}
+            key={mode} type="button" role="tab" aria-selected={authMode === mode} tabIndex={authMode === mode ? 0 : -1}
             onClick={() => { setForgotMode('none'); switchMode(mode); }}
             style={{
               flex: 1, padding: '10px 0', border: 'none', borderRadius: 10,
