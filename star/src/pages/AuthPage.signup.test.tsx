@@ -323,7 +323,8 @@ describe('Arabic / RTL', () => {
     expect(screen.getByLabelText(/^كلمة المرور/)).toHaveAttribute('dir', 'ltr');
     expect(screen.getByLabelText(/^رقم الهاتف/)).toHaveAttribute('dir', 'ltr');
     expect(screen.getByLabelText('رمز الدولة')).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: 'مصر (+20)' })).toBeInTheDocument();
+    // The code is isolated left-to-right, so the Arabic page shows "+20", not "20+" (#201).
+    expect(screen.getByRole('option', { name: 'مصر (\u2066+20\u2069)' })).toBeInTheDocument();
     expect(screen.queryByText(/Your name|Create your account/)).not.toBeInTheDocument();
   });
 

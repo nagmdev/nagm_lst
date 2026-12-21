@@ -540,7 +540,8 @@ const AuthPage: React.FC = () => {
                 ...(countryFocused ? { borderColor: 'var(--brand)', boxShadow: '0 0 0 3px var(--brandSoft)' } : {}),
               }}
             >
-              <span><span style={{ color: 'var(--ink3)', fontWeight: 500, fontSize: 12 }}>{phoneCountry}</span> {phoneOptions.find((o) => o.code === phoneCountry)?.dial}</span>
+              {/* The dialling code reads left-to-right on the Arabic page too ("+20", not "20+"; sheet #201). */}
+              <span><span style={{ color: 'var(--ink3)', fontWeight: 500, fontSize: 12 }}>{phoneCountry}</span> <bdi dir="ltr">{phoneOptions.find((o) => o.code === phoneCountry)?.dial}</bdi></span>
               <span style={{ color: 'var(--ink3)', fontSize: 10 }}>▼</span>
             </div>
             <select
@@ -556,7 +557,7 @@ const AuthPage: React.FC = () => {
               style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer', fontSize: 16 }}
             >
               {phoneOptions.map((o) => (
-                <option key={o.code} value={o.code}>{`${o.name} (${o.dial})`}</option>
+                <option key={o.code} value={o.code}>{`${o.name} (\u2066${o.dial}\u2069)`}</option>
               ))}
             </select>
           </div>
