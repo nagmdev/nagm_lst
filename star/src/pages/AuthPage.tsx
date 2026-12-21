@@ -775,7 +775,7 @@ const AuthPage: React.FC = () => {
           <div
             role="status"
             style={{
-              fontSize: 13, color: 'var(--ok)', background: 'var(--okSoft)', padding: '10px 12px', borderRadius: 10,
+              fontSize: 13, color: 'var(--okInk)', background: 'var(--okSoft)', padding: '10px 12px', borderRadius: 10,
               display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, lineHeight: 1.4,
             }}
           >
@@ -978,7 +978,10 @@ const AuthPage: React.FC = () => {
         </>
       )}
 
-      <div style={{ position: 'relative', overflow: 'hidden', marginTop: 12 }}>
+      {/* Clipped only during the slide between tabs (sheet #180): the job-title
+          suggestions open below their field and were cut off by a container
+          that hid its overflow all the time. */}
+      <div style={{ position: 'relative', overflow: transitioning ? 'hidden' : 'visible', marginTop: 12 }}>
         <div style={{
           transition: 'opacity 250ms ease-in-out, transform 250ms ease-in-out',
           opacity: transitioning ? 0 : 1,
@@ -1004,7 +1007,7 @@ const AuthPage: React.FC = () => {
               </div>
             )}
             {successMsg && (
-              <div role="status" style={{ fontSize: 13.5, color: 'var(--ok)', background: 'var(--okSoft)', padding: '10px 12px', borderRadius: 10, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div role="status" style={{ fontSize: 13.5, color: 'var(--okInk)', background: 'var(--okSoft)', padding: '10px 12px', borderRadius: 10, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Check size={16} aria-hidden="true" /> {successMsg}
               </div>
             )}

@@ -43,7 +43,7 @@
   --warn: #C8871B;
   --warnInk: #8C5B0F; /* --warn as small text: 4.5:1 on white and on --warnSoft */
   --warnSoft: #FBF1DE;
-  --danger: #D6453F;
+  --danger: #C53030; /* 4.7:1 on --dangerSoft, 5.5:1 on white: readable as error text (#182) */
   --dangerSoft: #FCEAE9;
   --inkPanel: #11141C;
   --inkPanelLine: #2A2F3C;
@@ -404,7 +404,8 @@ html[lang="ar"] .ns-menu-head { font-family: var(--fontText); letter-spacing: 0;
    ------------------------------------------------------------ */
 .ns-seg { display: inline-flex; padding: 4px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); gap: 2px; }
 .ns-seg button { height: 38px; padding: 0 16px; border-radius: 11px; border: none; background: transparent; color: var(--ink2); font-weight: 600; font-size: 14px; cursor: pointer; font-family: inherit; transition: background .15s, color .15s; display: inline-flex; align-items: center; gap: 8px; }
-.ns-seg button[aria-pressed="true"] { background: var(--panel); color: var(--ink); box-shadow: var(--shadow); }
+.ns-seg button[aria-pressed="true"], .ns-seg button[aria-selected="true"] { background: var(--panel); color: var(--ink); box-shadow: var(--shadow); }
+.ns-seg button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .ns-seg .ns-tag { padding: 2px 7px; font-size: 11px; }
 .ns-plan { display: grid; grid-template-rows: auto auto 1fr auto; gap: 18px; padding: 26px; height: 100%; }
 .ns-plan--featured { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand), 0 18px 48px var(--brandShadow); }
@@ -511,6 +512,10 @@ html[lang="ar"] .ns-menu-head { font-family: var(--fontText); letter-spacing: 0;
 .ng-auth-field:focus { border-color: var(--brand) !important; box-shadow: 0 0 0 3px var(--brandSoft2) !important; }
 
 .ng-role-tab:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+/* The layoff details on the candidate sign-up style their fields inline with
+   outline: none; they show the same focus ring as the other fields (#184). */
+.ng-layoff input:focus, .ng-layoff select:focus { border-color: var(--brand) !important; box-shadow: 0 0 0 3px var(--brandSoft2) !important; }
+.ng-layoff button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 
 /* The terms checkbox is a styled box over an invisible native input — show the
    keyboard focus on the box, or tabbing onto it shows nothing at all. */
@@ -521,7 +526,7 @@ html[lang="ar"] .ns-menu-head { font-family: var(--fontText); letter-spacing: 0;
 }
 @media (max-width: 640px) {
   .ng-role-cards { flex-direction: column !important; }
-  .ng-auth-field { font-size: 16px !important; }
+  .ng-auth-field, .ng-layoff input, .ng-layoff select { font-size: 16px !important; }
 }
 
 /* SelectDropdown open/close animation + list scrollbar */

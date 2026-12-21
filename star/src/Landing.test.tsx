@@ -221,6 +221,27 @@ describe('pricing page', () => {
     expect(within(screen.getByRole('article', { name: 'Business' })).getByTestId('plan-saving')).toHaveTextContent(/2 months free/);
   });
 
+  it('the audience tabs show which one is chosen and move with the arrow keys (sheet #181)', async () => {
+    localStorage.setItem('nagm_lang', 'en');
+    await renderPricing('/pricing?for=companies');
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs).toHaveLength(3);
+    const chosen = tabs.filter((t) => t.getAttribute('aria-selected') === 'true');
+    expect(chosen).toHaveLength(1);
+    expect(chosen[0]).toHaveAttribute('tabindex', '0');
+    expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', chosen[0].id);
+    // The chosen tab is styled by aria-selected, as the stylesheet reads it.
+    const { readFileSync } = await import('node:fs');
+    expect(readFileSync('src/landing.css', 'utf8')).toMatch(/\.ns-seg button\[aria-selected="true"\]/);
+    const i = tabs.indexOf(chosen[0]);
+    fireEvent.keyDown(chosen[0], { key: 'ArrowRight' });
+    const next = screen.getAllByRole('tab')[(i + 1) % 3];
+    expect(next).toHaveAttribute('aria-selected', 'true');
+    expect(next).toHaveFocus();
+    fireEvent.keyDown(next, { key: 'Home' });
+    expect(screen.getAllByRole('tab')[0]).toHaveAttribute('aria-selected', 'true');
+  });
+
   it('a recruiter card says 1 user — for an independent recruiter', async () => {
     localStorage.setItem('nagm_lang', 'en');
     await renderPricing('/pricing?for=recruiters');
