@@ -278,7 +278,7 @@ describe('the phone number, by its country', () => {
     submit();
     const err = await screen.findByText(/^Enter a valid phone number in/);
     expect(err.textContent).toMatch(name);
-    expect(err.textContent).toMatch(/\(e\.g\. [\d ]+\)/);
+    expect(err.textContent).toMatch(/\(e\.g\. \d+(\u00A0\d+)+\)/);
     expect(api.register).not.toHaveBeenCalled();
   });
 

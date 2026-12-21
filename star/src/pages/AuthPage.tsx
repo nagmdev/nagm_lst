@@ -196,7 +196,7 @@ const AuthPage: React.FC = () => {
       case 'companyName': err = v ? tooLong(t.companyName) : t.companyNameRequired; break;
       case 'phone': {
         const check = checkPhone(v, country);
-        if (!check.ok) err = check.issue === 'missing' ? t.phoneRequired : t.phoneInvalid(countryName(country, t.lang), phoneExample(country));
+        if (!check.ok) err = check.issue === 'missing' ? t.phoneRequired : t.phoneInvalid(countryName(country, t.lang), phoneExample(country).replace(/ /g, '\u00A0')); // the example stays on one line, even on a phone
         break;
       }
       case 'email':
