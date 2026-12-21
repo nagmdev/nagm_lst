@@ -68,7 +68,9 @@ const DateSelect: React.FC<Props> = ({
   const common = { 'aria-invalid': aria['aria-invalid'] || undefined, 'aria-describedby': aria['aria-describedby'], style: { ...selectStyle, flex: '1 1 0', minWidth: 0, paddingInline: 8 } };
 
   return (
-    <div role="group" data-mode={mode} style={{ display: 'flex', gap: 6, width: '100%' }}>
+    // No unnamed role="group" (a screen reader said only "group", sheet #218):
+    // each list carries its own name, the first one the field's label.
+    <div data-mode={mode} className="ng-datesel" style={{ display: 'flex', gap: 6, width: '100%' }}>
       {mode === 'date' && (
         <select id={idOf('d')} name={nameOf('d')} aria-label={first === 'd' ? undefined : words.day} value={parts.d} onChange={(e) => update('d', e.target.value)} {...common} style={{ ...common.style, flex: '0.8 1 0' }}>
           <option value="">{words.day}</option>
@@ -76,7 +78,7 @@ const DateSelect: React.FC<Props> = ({
         </select>
       )}
       {mode !== 'year' && (
-        <select id={idOf('m')} name={nameOf('m')} aria-label={first === 'm' ? undefined : words.month} value={parts.m} onChange={(e) => update('m', e.target.value)} {...common} style={{ ...common.style, flex: '1.4 1 0' }}>
+        <select id={idOf('m')} name={nameOf('m')} aria-label={first === 'm' ? undefined : words.month} value={parts.m} onChange={(e) => update('m', e.target.value)} {...common} style={{ ...common.style, flex: '1.8 1 0' }}>
           <option value="">{words.month}</option>
           {words.months.map((label, i) => <option key={label} value={String(i + 1)}>{label}</option>)}
         </select>
