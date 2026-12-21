@@ -165,6 +165,10 @@ export interface RegisterPayload {
   name: string;
   email: string;
   password: string;
+  /** Required for every account: international form ("+201012345678"), checked against phoneCountry. */
+  phone: string;
+  /** ISO country of the number ("EG"), picked beside it. */
+  phoneCountry: string;
   /** A company signs up with its name. */
   companyName?: string;
   /** A candidate who was laid off ("Layoff"), with what they chose to share. */
