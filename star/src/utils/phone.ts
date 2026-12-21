@@ -96,8 +96,16 @@ export type PhoneCheck =
  * The number as the chosen country reads it. One typed with + or 00 carries its
  * own country. Same rules as the API (backend/src/utils/contact.ts parseSignupPhone).
  */
+/** Arabic-Indic and Persian digits to 0-9, direction marks dropped (as the API does, sheet #200). */
+export const toLatinPhone = (value: string): string =>
+  (value || '')
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, '')
+    .trim();
+
 export function checkPhone(value: string, country: CountryCode): PhoneCheck {
-  const raw = (value || '').trim();
+  const raw = toLatinPhone(value);
   if (!raw) return { ok: false, issue: 'missing' };
   if (raw.length > 32 || /[A-Za-z]/.test(raw)) return { ok: false, issue: 'invalid' };
   const intl = /^(\+|00)/.test(raw);

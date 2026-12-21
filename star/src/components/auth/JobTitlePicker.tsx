@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { allJobTitles, findJobTitle, suggestJobTitles } from '../../utils/jobTitleSuggest';
 import type { Lang } from '../../i18n/lang';
 
@@ -11,6 +11,8 @@ interface Props {
   placeholder: string;
   pickFromList: string;
   noMatch: string;
+  /** The list's accessible name (the field's label); the placeholder if not given. */
+  listLabel?: string;
   style: React.CSSProperties;
 }
 
@@ -29,7 +31,7 @@ const opt = (on: boolean): React.CSSProperties => ({
  * spelling mistakes. Typing only searches; leaving the field with text that
  * isn't a title puts the last chosen one back. Same list as the app's profile.
  */
-const JobTitlePicker: React.FC<Props> = ({ id, name, value, onChange, lang, placeholder, pickFromList, noMatch, style }) => {
+const JobTitlePicker: React.FC<Props> = ({ id, name, value, onChange, lang, placeholder, pickFromList, noMatch, listLabel, style }) => {
   const [query, setQuery] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -40,6 +42,14 @@ const JobTitlePicker: React.FC<Props> = ({ id, name, value, onChange, lang, plac
     [open, searching, query, lang],
   );
   const listId = `${id}-list`;
+  const listRef = useRef<HTMLUListElement>(null);
+
+  // The highlighted title stays in view while the arrows move through a long list.
+  useEffect(() => {
+    if (!open || active < 0) return;
+    const el = listRef.current?.children[active] as HTMLElement | undefined;
+    el?.scrollIntoView?.({ block: 'nearest' });
+  }, [open, active]);
 
   const choose = (title: string) => { onChange(title); setQuery(null); setOpen(false); setActive(-1); setWarn(false); };
   const settle = () => {
@@ -66,7 +76,9 @@ const JobTitlePicker: React.FC<Props> = ({ id, name, value, onChange, lang, plac
         onClick={() => setOpen(true)}
         onBlur={() => { settle(); setOpen(false); setActive(-1); }}
         onKeyDown={(e) => {
-          if (e.key === 'ArrowDown' && options.length) { e.preventDefault(); setOpen(true); setActive((i) => (i + 1) % options.length); }
+          // A closed list (after Escape) opens again on the down arrow (sheet #206).
+          if (e.key === 'ArrowDown' && !open) { e.preventDefault(); setOpen(true); setActive(0); }
+          else if (e.key === 'ArrowDown' && options.length) { e.preventDefault(); setActive((i) => (i + 1) % options.length); }
           else if (e.key === 'ArrowUp' && options.length) { e.preventDefault(); setActive((i) => (i <= 0 ? options.length - 1 : i - 1)); }
           else if (e.key === 'Enter' && open) {
             e.preventDefault();
@@ -76,7 +88,7 @@ const JobTitlePicker: React.FC<Props> = ({ id, name, value, onChange, lang, plac
         style={{ ...style, paddingInlineEnd: 32, backgroundImage: 'none' }}
       />
       <span aria-hidden="true" style={{ position: 'absolute', insetInlineEnd: 12, top: 21, transform: 'translateY(-50%)', color: 'var(--ink3)', fontSize: 11, pointerEvents: 'none' }}>▼</span>
-      <ul id={listId} role="listbox" hidden={!open} style={open ? list : { display: 'none' }}>
+      <ul ref={listRef} id={listId} role="listbox" aria-label={listLabel || placeholder} hidden={!open} style={open ? list : { display: 'none' }}>
         {options.map((title, i) => (
           <li
             key={title} id={`${listId}-${i}`} role="option" dir="auto" aria-selected={i === active}
