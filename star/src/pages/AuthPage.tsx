@@ -980,7 +980,7 @@ const AuthPage: React.FC = () => {
       >
         {(['signup', 'login'] as AuthMode[]).map((mode) => (
           <button
-            key={mode} type="button" role="tab" aria-selected={authMode === mode} tabIndex={authMode === mode ? 0 : -1}
+            key={mode} type="button" role="tab" className="ng-auth-tab" aria-selected={authMode === mode} tabIndex={authMode === mode ? 0 : -1}
             onClick={() => { setForgotMode('none'); switchMode(mode); }}
             style={{
               flex: 1, padding: '10px 0', border: 'none', borderRadius: 10,
@@ -1012,7 +1012,7 @@ const AuthPage: React.FC = () => {
           suggestions open below their field and were cut off by a container
           that hid its overflow all the time. */}
       <div style={{ position: 'relative', overflow: transitioning ? 'hidden' : 'visible', marginTop: 12 }}>
-        <div style={{
+        <div className="ng-auth-slide" style={{
           transition: 'opacity 250ms ease-in-out, transform 250ms ease-in-out',
           opacity: transitioning ? 0 : 1,
           transform: transitioning ? `translateX(${(transitionDir === 'right' ? 20 : -20) * (t.isAr ? -1 : 1)}px)` : 'translateX(0)',

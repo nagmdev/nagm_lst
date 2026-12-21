@@ -96,7 +96,7 @@ const AuthShell: React.FC<{ title: string; subtitle: React.ReactNode; children: 
             <Globe size={15} style={{ color: 'var(--brand)' }} />
             <span>{isAr ? 'English' : 'عربي'}</span>
           </button>
-          <button type="button" onClick={toggleTheme} title={isAr ? 'تبديل المظهر' : 'Toggle theme'} aria-label={isAr ? 'تبديل المظهر' : 'Toggle theme'} aria-pressed={dark} style={{ width: 40, height: 40, minWidth: 40, minHeight: 40, borderRadius: 10, border: '1px solid var(--line)', background: 'var(--panel)', color: 'var(--ink2)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <button type="button" onClick={toggleTheme} title={isAr ? 'تبديل المظهر' : 'Toggle theme'} aria-label={isAr ? 'تبديل المظهر' : 'Toggle theme'} aria-pressed={dark} style={{ width: 40, height: 40, flexShrink: 0, borderRadius: 10, border: '1px solid var(--line)', background: 'var(--panel)', color: 'var(--ink2)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Icon name={dark ? 'sun' : 'moon'} size={17} />
           </button>
         </div>
