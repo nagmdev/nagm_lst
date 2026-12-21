@@ -110,3 +110,14 @@ describe('Terms of Service and Privacy Policy', () => {
     for (const p of ['Paymob', 'Tamara', 'Amazon Bedrock', 'DeepSeek', 'Google Analytics', 'Vercel', 'Neon']) expect(text).toContain(p);
   });
 });
+
+describe('emails inside Arabic text (sheet #216)', () => {
+  it('isolates every email and nagm.io address left-to-right, so the full stop stays after it', () => {
+    act(() => setLang('ar'));
+    const { container } = renderDoc('refund');
+    const runs = [...container.querySelectorAll('article bdi[dir="ltr"]')].map((b) => b.textContent);
+    expect(runs.length).toBeGreaterThan(0);
+    expect(runs).toContain('support@nagm.io');
+    expect(runs.every((r) => !/^\.|\.$/.test(r || ''))).toBe(true);
+  });
+});

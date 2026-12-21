@@ -432,14 +432,17 @@ export function ScaleBox({ width, height, children, max = 1 }: { width: number; 
 
 /** Hero for candidates and the home page: profile in front, the match result beside it, the hiring board behind. */
 export function SeekerStage({ card1, card1Tags, card2, card2Body, back = 'board' }: { card1: string; card1Tags?: string[]; card2: string; card2Body?: string; back?: 'board' | 'autofill' }) {
+  const board = back === 'board';
   return (
-    <ScaleBox width={560} height={500}>
-      <div className="nm-stage-area" style={{ width: 560, height: 500 }}>
-        {back === 'board'
+    // With the board behind them, the two cards sit under it side by side, so
+    // they no longer cover its columns, mostly on a phone (sheet #217).
+    <ScaleBox width={560} height={board ? 548 : 500}>
+      <div className="nm-stage-area" style={{ width: 560, height: board ? 548 : 500 }}>
+        {board
           ? <PipelineBoard compact style={{ top: 0, insetInlineEnd: 0, width: 520, opacity: 0.96 }} />
           : <AutofillCard style={{ top: 0, insetInlineEnd: 0, width: 400 }} />}
-        <CandidateCard eyebrow={card1} tabs={card1Tags} style={{ bottom: 18, insetInlineStart: 0, width: 300 }} />
-        <div className="nm-float-b" style={{ position: 'absolute', bottom: 0, insetInlineEnd: 6, width: 268 }}>
+        <CandidateCard eyebrow={card1} tabs={card1Tags} style={board ? { top: 252, insetInlineStart: 0, width: 300 } : { bottom: 18, insetInlineStart: 0, width: 300 }} />
+        <div className="nm-float-b" style={board ? { position: 'absolute', top: 316, insetInlineEnd: 0, width: 248 } : { position: 'absolute', bottom: 0, insetInlineEnd: 6, width: 268 }}>
           <MatchCard title={card2} body={card2Body} compact />
         </div>
       </div>

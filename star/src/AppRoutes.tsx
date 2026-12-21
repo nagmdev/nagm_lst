@@ -52,7 +52,10 @@ function LangFromUrl() {
   }, []);
   useEffect(() => {
     const page = pageFromPath(pathname);
-    if (page && page.lang !== getLang()) setLang(page.lang);
+    // Saved too when it already matches the page: an Arabic page reached with
+    // English saved from an earlier visit sent /register and /login to
+    // English (sheet #217).
+    if (page && (page.lang !== getLang() || readSaved() !== page.lang)) setLang(page.lang);
   }, [pathname]);
   return null;
 }

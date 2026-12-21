@@ -502,6 +502,8 @@ html[lang="ar"] .ns-menu-head { font-family: var(--fontText); letter-spacing: 0;
 @media (max-width: 900px) {
   .ng-auth-grid { grid-template-columns: 1fr !important; }
   .ng-auth-brand { display: none !important; }
+  /* The language and theme buttons sit above the form, not over its title (sheet #217). */
+  .ng-auth-scroll { padding-top: 84px !important; align-items: flex-start !important; }
 }
 
 /* ---- Multi-role sign-up (account type cards, dropdown, field focus) ---- */

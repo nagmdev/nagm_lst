@@ -225,6 +225,18 @@ export function Nav() {
     return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('mousedown', onDoc); };
   }, [menu]);
 
+  // The mobile menu closes with Escape too, and gives focus back to its button (sheet #217).
+  useEffect(() => {
+    if (!drawer) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setDrawer(false);
+      headerRef.current?.querySelector<HTMLButtonElement>('.ns-burger')?.focus();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [drawer]);
+
   // A render helper, not a component: a component declared here would remount
   // on every render and drop keyboard focus when the menu opens.
   const trigger = (k: MenuKey, label: string) => (
@@ -232,7 +244,10 @@ export function Nav() {
       type="button" className="ns-nav-link" data-menu={k}
       aria-expanded={menu === k} aria-controls={`ns-mega-${k}`}
       onClick={() => (menu === k ? setMenu(null) : openMenu(k))}
-      onMouseEnter={() => openMenu(k)} onMouseLeave={closeSoon}
+      // Hover opens only for a mouse: a tap fired the hover first, then the
+      // click closed the menu again, so it never opened on touch (sheet #217).
+      onPointerEnter={(e) => { if (e.pointerType === 'mouse') openMenu(k); }}
+      onPointerLeave={(e) => { if (e.pointerType === 'mouse') closeSoon(); }}
     >
       {label}
       <Icon name="chevronDown" size={14} style={{ transform: menu === k ? 'rotate(180deg)' : undefined, transition: 'transform .2s' }} />
@@ -273,7 +288,8 @@ export function Nav() {
           <div
             id={`ns-mega-${menu}`} className="ns-mega" role="region"
             aria-label={menu === 'products' ? t.nav.products : t.nav.solutions}
-            onMouseEnter={cancelClose} onMouseLeave={closeSoon}
+            onPointerEnter={(e) => { if (e.pointerType === 'mouse') cancelClose(); }}
+            onPointerLeave={(e) => { if (e.pointerType === 'mouse') closeSoon(); }}
           >
             <div className="ns-container">{menu === 'products' ? <ProductsPanel /> : <SolutionsPanel />}</div>
           </div>
