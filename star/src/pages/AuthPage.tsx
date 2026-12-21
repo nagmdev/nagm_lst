@@ -22,7 +22,12 @@ type AuthMode = 'signup' | 'login';
 
 // Free mailbox providers: a company signs up with its own domain (the API
 // refuses these too, but only after the whole form has been sent).
-const FREE_EMAIL_DOMAINS = new Set(['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'icloud.com', 'aol.com', 'protonmail.com']);
+// Same list as the server (backend utils/companyIdentity) — sheet #190.
+const FREE_EMAIL_DOMAINS = new Set([
+  'gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'live.com', 'icloud.com',
+  'mail.com', 'protonmail.com', 'proton.me', 'aol.com', 'zoho.com', 'yandex.com',
+  'gmx.com', 'fastmail.com', 'tutanota.com', 'msn.com', 'me.com',
+]);
 
 // Same limits the API enforces (backend/src/middlewares/validation.ts), so the
 // form stops a too-long value before the server has to.
