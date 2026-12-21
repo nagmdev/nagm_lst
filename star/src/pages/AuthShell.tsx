@@ -21,16 +21,20 @@ const AuthShell: React.FC<{ title: string; subtitle: React.ReactNode; children: 
     setLang(lang === 'ar' ? 'en' : 'ar');
   };
 
+  // Saved under the same key as the rest of nagm.io, so the choice survives a
+  // refresh and carries to the other pages (sheet #217).
   const toggleTheme = () => {
     const el = document.documentElement;
     el.classList.toggle('dark');
-    setDark(el.classList.contains('dark'));
+    const next = el.classList.contains('dark');
+    setDark(next);
+    try { localStorage.setItem('nagm_theme', next ? 'dark' : 'light'); } catch { /* private mode */ }
   };
 
   const isAr = lang === 'ar';
 
   return (
-    <div className="ng-auth ng-auth-grid" style={{ height: '100vh', overflow: 'hidden', display: 'grid', gridTemplateColumns: '1fr 1fr', direction: isAr ? 'rtl' : 'ltr' }}>
+    <div className="ng-auth ng-auth-grid" style={{ height: '100dvh', overflow: 'hidden', display: 'grid', gridTemplateColumns: '1fr 1fr', direction: isAr ? 'rtl' : 'ltr' }}>
       {/* Brand panel */}
       <div className="ng-auth-brand" style={{ position: 'relative', overflow: 'hidden', background: 'var(--inkPanel)', color: '#fff', padding: '56px 52px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', textAlign: isAr ? 'right' : 'left' }}>
         <div style={{ position: 'absolute', top: -80, left: isAr ? 'auto' : '20%', right: isAr ? '20%' : 'auto', width: 360, height: 360, borderRadius: '50%', background: 'var(--grad)', opacity: 0.22, filter: 'blur(70px)', pointerEvents: 'none' }} />
@@ -45,9 +49,10 @@ const AuthShell: React.FC<{ title: string; subtitle: React.ReactNode; children: 
         <div style={{ position: 'relative' }}>
           {/* The owner's brand line (footer copy, Oct 2026) — no counts here:
               the marketing copy replaced platform statistics with capabilities. */}
-          <h1 style={{ fontFamily: 'var(--fontDisplay)', fontSize: 34, fontWeight: 700, lineHeight: 1.35, margin: '0 0 14px', textWrap: 'balance' }}>
+          {/* A brand line, not the page's heading: the form's title is the one h1 (sheet #217). */}
+          <p style={{ fontFamily: 'var(--fontDisplay)', fontSize: 34, fontWeight: 700, lineHeight: 1.35, margin: '0 0 14px', textWrap: 'balance' }}>
             {isAr ? <>ملف مهني أوضح.<br />ورحلة توظيف أكثر تنظيمًا.</> : <>A clearer professional profile.<br />A better-organised hiring journey.</>}
-          </h1>
+          </p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 22 }}>
             {(isAr
               ? [['cv', 'السيرة الذاتية'], ['match', 'تحليل التوافق'], ['stages', 'مراحل التوظيف']]
@@ -65,7 +70,7 @@ const AuthShell: React.FC<{ title: string; subtitle: React.ReactNode; children: 
       </div>
 
       {/* Form panel — scrolls independently so the brand panel stays fixed. */}
-      <main id="main-content" className="ng-auth-scroll" style={{ position: 'relative', background: 'var(--bg)', height: '100vh', overflowY: 'auto', display: 'flex', alignItems: 'safe center', justifyContent: 'center', padding: '48px 28px' }}>
+      <main id="main-content" className="ng-auth-scroll" style={{ position: 'relative', background: 'var(--bg)', height: '100dvh', overflowY: 'auto', display: 'flex', alignItems: 'safe center', justifyContent: 'center', padding: '48px 28px' }}>
         <div style={{ position: 'absolute', top: 22, [isAr ? 'left' : 'right']: 22, display: 'flex', alignItems: 'center', gap: 8, zIndex: 10 }}>
           <button
             type="button"
@@ -96,12 +101,11 @@ const AuthShell: React.FC<{ title: string; subtitle: React.ReactNode; children: 
           </button>
         </div>
         <div style={{ width: '100%', maxWidth: 400, textAlign: isAr ? 'right' : 'left' }}>
-          <h1 className="sr-only">{isAr ? 'نجم — توظيف بالذكاء الاصطناعي، بالعربية أولاً' : 'Nagm — Arabic-first, AI-native hiring'}</h1>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '5px 12px', borderRadius: 30, background: 'var(--brandSoft)', border: '1px solid var(--brandBorder)', fontSize: 12.5, fontWeight: 600, color: 'var(--brandInk)', marginBottom: 18 }}>
             <Icon name="lock" size={14} />
             {isAr ? 'تسجيل دخول آمن وموثق' : 'Secure OTP sign-in'}
           </div>
-          <h2 style={{ fontFamily: 'var(--fontDisplay)', fontSize: 28, fontWeight: 800, color: 'var(--ink)', margin: '0 0 6px' }}>{title}</h2>
+          <h1 style={{ fontFamily: 'var(--fontDisplay)', fontSize: 28, fontWeight: 800, color: 'var(--ink)', margin: '0 0 6px' }}>{title}</h1>
           <p style={{ fontSize: 14.5, color: 'var(--ink2)', margin: '0 0 26px', lineHeight: 1.5 }}>{subtitle}</p>
           {children}
           {footer && <div style={{ marginTop: 22, fontSize: 13.5, color: 'var(--ink2)', textAlign: 'center' }}>{footer}</div>}
