@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect, useRef } from 'react';
+import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Building2, Check, Eye, EyeOff, Mail, ArrowLeft, ArrowRight, User } from '../design/glyphs';
 import AuthShell from './AuthShell';
@@ -11,6 +11,8 @@ import { useBfcacheReset } from '../utils/useBfcacheReset';
 import { signInPasswordIssue } from '../utils/signInPassword';
 import type { AccountRole, RegisterPayload } from '../auth';
 import { emailError, emailSuggestion } from '../utils/contact';
+import { checkPhone, countryName, guessPhoneCountry, isPhoneCountry, nationalFormat, phoneCountryOptions, phoneExample } from '../utils/phone';
+import type { CountryCode } from 'libphonenumber-js/max';
 import { useAuthText, localizeServerMessage } from '../i18n/authText';
 
 type AuthText = ReturnType<typeof useAuthText>;
@@ -140,7 +142,11 @@ const AuthPage: React.FC = () => {
   // so there is no type to choose and the invited address is the one to use.
   const invited = /\/invite\//.test(returnTo || '') && Boolean(queryEmail);
 
-  const [values, setValues] = useState<Record<string, string>>({ name: '', email: queryEmail, companyName: '', password: '' });
+  const [values, setValues] = useState<Record<string, string>>({ name: '', email: queryEmail, companyName: '', phone: '', password: '' });
+  // The phone's country (its calling code), guessed from the browser and changeable.
+  const [phoneCountry, setPhoneCountry] = useState<CountryCode>(() => guessPhoneCountry());
+  const [countryFocused, setCountryFocused] = useState(false);
+  const phoneOptions = useMemo(() => phoneCountryOptions(t.lang), [t.lang]);
   // "Layoff" — a candidate's optional switch; the invitation link from a
   // company that listed them (…&layoff=1) opens it already on.
   const [layoff, setLayoff] = useState<LayoffState>(() => emptyLayoff(queryParams.get('layoff') === '1'));
@@ -181,13 +187,18 @@ const AuthPage: React.FC = () => {
     }, 150);
   }, [role, transitioning]);
 
-  const validateField = (name: string, val?: string): string => {
+  const validateField = (name: string, val?: string, country: CountryCode = phoneCountry): string => {
     const v = (val ?? values[name] ?? '').trim();
     const tooLong = (label: string) => (MAX_LEN[name] && v.length > MAX_LEN[name] ? t.tooLong(label, MAX_LEN[name]) : '');
     let err = '';
     switch (name) {
       case 'name': err = v ? tooLong(t.fullName) : t.fullNameRequired; break;
       case 'companyName': err = v ? tooLong(t.companyName) : t.companyNameRequired; break;
+      case 'phone': {
+        const check = checkPhone(v, country);
+        if (!check.ok) err = check.issue === 'missing' ? t.phoneRequired : t.phoneInvalid(countryName(country, t.lang), phoneExample(country));
+        break;
+      }
       case 'email':
         err = emailError(v, true, t.lang);
         // A company signs up with its own domain, which the API insists on too.
@@ -221,8 +232,29 @@ const AuthPage: React.FC = () => {
     validateField(name);
   };
 
+  const changePhoneCountry = (code: string) => {
+    if (!isPhoneCountry(code)) return;
+    setPhoneCountry(code);
+    if (touched.phone || values.phone.trim()) {
+      setTouched((p) => ({ ...p, phone: true }));
+      validateField('phone', undefined, code);
+    }
+  };
+
+  // A valid number is shown back the way its country writes it, and one typed
+  // with its own code (+966…) moves the picker to that country.
+  const blurPhone = () => {
+    const check = checkPhone(values.phone, phoneCountry);
+    if (check.ok) {
+      setPhoneCountry(check.country);
+      setValues((p) => ({ ...p, phone: nationalFormat(check.e164) || p.phone }));
+    }
+    setTouched((p) => ({ ...p, phone: true }));
+    validateField('phone', undefined, check.ok ? check.country : phoneCountry);
+  };
+
   // In on-screen order, so the first failing one is the first the user sees.
-  const signupFields = (): string[] => [...(role === 'company' && !invited ? ['companyName'] : []), 'name', 'email', 'password'];
+  const signupFields = (): string[] => [...(role === 'company' && !invited ? ['companyName'] : []), 'name', 'email', 'phone', 'password'];
 
   /** Focus a field of THIS form on the next frame; a no-op once the form is gone. */
   const focusInForm = (id: string) =>
@@ -271,7 +303,13 @@ const AuthPage: React.FC = () => {
     if (authMode === 'signup') {
       const email = values.email.trim();
       // An invited teammate joins the company that invited them.
-      const payload: RegisterPayload = { role: invited ? 'recruiter' : role, email, password: values.password, name: values.name.trim() };
+      const phone = checkPhone(values.phone, phoneCountry);
+      const payload: RegisterPayload = {
+        role: invited ? 'recruiter' : role, email, password: values.password, name: values.name.trim(),
+        // Checked above; the API checks it again and stores this international form.
+        phone: phone.ok ? phone.e164 : values.phone.trim(),
+        phoneCountry: phone.ok ? phone.country : phoneCountry,
+      };
       if (role === 'company' && !invited) payload.companyName = values.companyName.trim();
       if (offersLayoff) payload.layoff = layoffPayload(layoff);
       try {
@@ -475,6 +513,72 @@ const AuthPage: React.FC = () => {
     </div>
   );
 
+  // The country picker is a native <select> laid over a box that shows only the
+  // code ("EG +20"), so the list is the phone's own and works with a keyboard and
+  // screen readers; the number beside it is checked against that country.
+  const phoneField = () => {
+    const example = phoneExample(phoneCountry);
+    return (
+      <div style={{ marginBottom: 16 }}>
+        <label htmlFor="phone" style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink2)', display: 'block', marginBottom: 4 }}>
+          {t.phone}{requiredMark}
+        </label>
+        <div dir="ltr" style={{ display: 'flex', gap: 8 }}>
+          <div style={{ position: 'relative', flex: '0 0 auto', width: 112 }}>
+            <div
+              aria-hidden="true"
+              style={{
+                ...inputStyle('phoneCountry', {
+                  display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, padding: '0 10px 0 12px',
+                  fontWeight: 600, whiteSpace: 'nowrap',
+                }),
+                ...(countryFocused ? { borderColor: 'var(--brand)', boxShadow: '0 0 0 3px var(--brandSoft)' } : {}),
+              }}
+            >
+              <span><span style={{ color: 'var(--ink3)', fontWeight: 500, fontSize: 12 }}>{phoneCountry}</span> {phoneOptions.find((o) => o.code === phoneCountry)?.dial}</span>
+              <span style={{ color: 'var(--ink3)', fontSize: 10 }}>▼</span>
+            </div>
+            <select
+              id="phoneCountry"
+              name="phoneCountry"
+              aria-label={t.phoneCountry}
+              value={phoneCountry}
+              autoComplete="tel-country-code"
+              onChange={(e) => changePhoneCountry(e.target.value)}
+              onFocus={() => setCountryFocused(true)}
+              onBlur={() => setCountryFocused(false)}
+              dir={t.isAr ? 'rtl' : 'ltr'}
+              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer', fontSize: 16 }}
+            >
+              {phoneOptions.map((o) => (
+                <option key={o.code} value={o.code}>{`${o.name} (${o.dial})`}</option>
+              ))}
+            </select>
+          </div>
+          <input
+            id="phone"
+            name="phone"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel-national"
+            value={values.phone}
+            placeholder={example}
+            maxLength={32}
+            dir="ltr"
+            aria-required
+            aria-invalid={showErr('phone') || undefined}
+            aria-describedby={showErr('phone') ? errId('phone') : undefined}
+            onChange={(e) => handleChange('phone', e.target.value)}
+            onBlur={blurPhone}
+            className={`ng-auth-field ${animatingErrors && showErr('phone') ? 'ng-error-pulse' : ''}`}
+            style={inputStyle('phone', { flex: 1, minWidth: 0, paddingBlock: 0, paddingInline: 14 })}
+          />
+        </div>
+        {errorText('phone')}
+      </div>
+    );
+  };
+
   // Agreeing is what creating the account means; the server records when.
   // The documents open in a new tab so the half-filled form stays put.
   const consentLink: React.CSSProperties = { color: 'var(--brandInk)', fontWeight: 600 };
@@ -506,6 +610,7 @@ const AuthPage: React.FC = () => {
         {field('email', company ? t.businessEmail : t.email, {
           type: 'email', placeholder: company ? 'you@company.com' : 'you@example.com', autoComplete: 'email', icon: <Mail size={15} />, readOnly: invited,
         })}
+        {phoneField()}
         {passwordField('password', t.password, 'new-password')}
         {offersLayoff && <LayoffFields t={t} value={layoff} onChange={setLayoff} issues={layoffIssues(layoff, t)} />}
         {consent()}

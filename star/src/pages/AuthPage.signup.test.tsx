@@ -60,11 +60,19 @@ const pickDate = (label: string, value: string) => {
 };
 const submit = () => fireEvent.click(screen.getByRole('button', { name: /^Create account/ }));
 
-const fill = (over: Partial<Record<'name' | 'email' | 'password' | 'company', string>> = {}) => {
-  const v = { name: 'Sara Mansour', email: 'sara@example.com', password: 'Str0ngPass!', ...over };
+/** The phone's country picker and number; the page guesses the country from the browser, so tests pick it. */
+const phoneIn = (country: string, number: string) => {
+  fireEvent.change(document.getElementById('phoneCountry')!, { target: { value: country } });
+  fireEvent.change(document.getElementById('phone')!, { target: { value: number } });
+};
+const PHONE = { phone: '+201012345678', phoneCountry: 'EG' };
+
+const fill = (over: Partial<Record<'name' | 'email' | 'password' | 'company' | 'phone' | 'country', string>> = {}) => {
+  const v = { name: 'Sara Mansour', email: 'sara@example.com', password: 'Str0ngPass!', phone: '01012345678', country: 'EG', ...over };
   if (over.company !== undefined) type(/^Company Name/, over.company);
   type(/^Your name/, v.name);
   type(/^(Email|Business Email)/, v.email);
+  phoneIn(v.country, v.phone);
   type(/^Password/, v.password);
 };
 
@@ -76,11 +84,13 @@ beforeEach(() => {
 });
 
 describe('one short form', () => {
-  it('asks a job seeker for a name, an email and a password, nothing else', () => {
+  it('asks a job seeker for a name, an email, a phone and a password, nothing else', () => {
     renderSignup();
     const inputs = Array.from(document.querySelectorAll('form input')).map((el) => el.getAttribute('name'));
-    expect(inputs).toEqual(['name', 'email', 'password']);
-    expect(screen.queryByLabelText(/Confirm|Phone|Country|Job Title|LinkedIn/)).not.toBeInTheDocument();
+    expect(inputs).toEqual(['name', 'email', 'phone', 'password']);
+    expect(screen.getByLabelText(/^Phone number/)).toHaveAttribute('type', 'tel');
+    expect(screen.getByLabelText('Country code').tagName).toBe('SELECT');
+    expect(screen.queryByLabelText(/Confirm|Job Title|LinkedIn/)).not.toBeInTheDocument();
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
     expect(screen.getByText(/By creating an account, you agree to the/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Terms of Service' })).toHaveAttribute('href', '/terms');
@@ -90,14 +100,14 @@ describe('one short form', () => {
   it('a company adds only its name', () => {
     renderSignup('/register?role=company');
     const inputs = Array.from(document.querySelectorAll('form input')).map((el) => el.getAttribute('name'));
-    expect(inputs).toEqual(['companyName', 'name', 'email', 'password']);
+    expect(inputs).toEqual(['companyName', 'name', 'email', 'phone', 'password']);
     expect(screen.getByText(/commercial registration and tax card/)).toBeInTheDocument();
   });
 
   it('a recruiter needs no company to pick; joining a team is by invitation', () => {
     renderSignup('/register?role=recruiter');
     const inputs = Array.from(document.querySelectorAll('form input')).map((el) => el.getAttribute('name'));
-    expect(inputs).toEqual(['name', 'email', 'password']);
+    expect(inputs).toEqual(['name', 'email', 'phone', 'password']);
     expect(screen.getByText(/Ask your company admin to invite you/)).toBeInTheDocument();
   });
 });
@@ -108,6 +118,8 @@ describe('validation before anything is sent', () => {
     submit();
     expect(await screen.findByText('Your name is required')).toBeInTheDocument();
     expect(screen.getByText('Email is required')).toBeInTheDocument();
+    expect(screen.getByText('Your phone number is required')).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Phone number/)).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByText('Password is required')).toBeInTheDocument();
     const first = screen.getByLabelText(/^Your name/);
     expect(first).toHaveAttribute('aria-invalid', 'true');
@@ -165,7 +177,7 @@ describe('a valid sign-up', () => {
     fill({ name: '  Sara Mansour ' });
     submit();
     await screen.findByText('verify page');
-    expect(api.register).toHaveBeenCalledWith({ role: 'candidate', name: 'Sara Mansour', email: 'sara@example.com', password: 'Str0ngPass!' });
+    expect(api.register).toHaveBeenCalledWith({ role: 'candidate', name: 'Sara Mansour', email: 'sara@example.com', password: 'Str0ngPass!', ...PHONE });
     // returnTo is null: this visit did not come from an app link.
     expect(lastVerifyState).toEqual({ email: 'sara@example.com', rememberMe: true, returnTo: null });
     expect(JSON.stringify(lastVerifyState)).not.toContain('Str0ngPass!');
@@ -177,7 +189,7 @@ describe('a valid sign-up', () => {
     fill({ company: ' Tie Apps ', name: 'Mahmoud Hashim', email: 'admin@tieapps.com' });
     submit();
     await screen.findByText('verify page');
-    expect(api.register).toHaveBeenCalledWith({ role: 'company', companyName: 'Tie Apps', name: 'Mahmoud Hashim', email: 'admin@tieapps.com', password: 'Str0ngPass!' });
+    expect(api.register).toHaveBeenCalledWith({ role: 'company', companyName: 'Tie Apps', name: 'Mahmoud Hashim', email: 'admin@tieapps.com', password: 'Str0ngPass!', ...PHONE });
   });
 
   it('a recruiter plan from the pricing page signs up and comes back to pay for it', async () => {
@@ -195,10 +207,11 @@ describe('a valid sign-up', () => {
     expect(screen.getByText(/You were invited to join a hiring team/)).toBeInTheDocument();
     expect(screen.getByLabelText(/^Email/)).toHaveAttribute('readonly');
     type(/^Your name/, 'Karim Adel');
+    phoneIn('SA', '0501234567');
     type(/^Password/, 'Str0ngPass!');
     submit();
     await screen.findByText('verify page');
-    expect(api.register).toHaveBeenCalledWith({ role: 'recruiter', name: 'Karim Adel', email: 'karim@acme.com', password: 'Str0ngPass!' });
+    expect(api.register).toHaveBeenCalledWith({ role: 'recruiter', name: 'Karim Adel', email: 'karim@acme.com', password: 'Str0ngPass!', phone: '+966501234567', phoneCountry: 'SA' });
     expect((lastVerifyState as { returnTo?: string }).returnTo).toBe('https://app.nagm.io/invite/tok123');
   });
 
@@ -238,6 +251,66 @@ describe('a valid sign-up', () => {
   });
 });
 
+describe('the phone number, by its country', () => {
+  it.each([
+    ['EG', '01012345678', '+201012345678'],
+    ['EG', '0225551234', '+20225551234'],
+    ['SA', '0501234567', '+966501234567'],
+    ['AE', '050 123 4567', '+971501234567'],
+    ['KW', '50012345', '+96550012345'],
+    ['US', '(201) 555-0123', '+12015550123'],
+  ])('%s %s is sent as %s', async (country, number, e164) => {
+    renderSignup();
+    fill({ country, phone: number });
+    submit();
+    await screen.findByText('verify page');
+    expect(api.register).toHaveBeenCalledWith(expect.objectContaining({ phone: e164, phoneCountry: country }));
+  });
+
+  it.each([
+    ['SA', '01012345678', /Saudi Arabia/],
+    ['EG', '0561234567', /Egypt/],
+    ['EG', '0100', /Egypt/],
+    ['EG', '0900 123 4567', /Egypt/],
+  ])('refuses %s %s, naming the country and an example', async (country, number, name) => {
+    renderSignup();
+    fill({ country, phone: number });
+    submit();
+    const err = await screen.findByText(/^Enter a valid phone number in/);
+    expect(err.textContent).toMatch(name);
+    expect(err.textContent).toMatch(/\(e\.g\. [\d ]+\)/);
+    expect(api.register).not.toHaveBeenCalled();
+  });
+
+  it('a number typed with its own code moves the picker to that country and reads as it is written there', () => {
+    renderSignup();
+    phoneIn('EG', '+966 50 123 4567');
+    fireEvent.blur(screen.getByLabelText(/^Phone number/));
+    expect(screen.getByLabelText('Country code')).toHaveValue('SA');
+    expect(screen.getByLabelText(/^Phone number/)).toHaveValue('050 123 4567');
+    expect(screen.queryByText(/^Enter a valid phone number/)).not.toBeInTheDocument();
+  });
+
+  it('changing the country re-checks the number already typed', () => {
+    renderSignup();
+    phoneIn('EG', '0501234567');
+    fireEvent.blur(screen.getByLabelText(/^Phone number/));
+    fireEvent.change(screen.getByLabelText('Country code'), { target: { value: 'AE' } });
+    expect(screen.queryByText(/^Enter a valid phone number/)).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/^Phone number/), { target: { value: '01012345678' } });
+    fireEvent.change(screen.getByLabelText('Country code'), { target: { value: 'SA' } });
+    expect(screen.getByText(/^Enter a valid phone number in Saudi Arabia/)).toBeInTheDocument();
+  });
+
+  it('says it in Arabic too', async () => {
+    act(() => setLang('ar'));
+    renderSignup();
+    phoneIn('SA', '01012345678');
+    fireEvent.blur(screen.getByLabelText(/^رقم الهاتف/));
+    expect(await screen.findByText(/^أدخل رقم هاتف صحيحاً في المملكة العربية السعودية/)).toBeInTheDocument();
+  });
+});
+
 describe('Arabic / RTL', () => {
   it('shows the whole form in Arabic, right-to-left, with emails and passwords kept left-to-right', async () => {
     act(() => setLang('ar'));
@@ -248,6 +321,9 @@ describe('Arabic / RTL', () => {
     expect(screen.getByLabelText(/^اسمك/)).toHaveAttribute('dir', 'auto');
     expect(screen.getByLabelText(/^البريد الإلكتروني/)).toHaveAttribute('dir', 'ltr');
     expect(screen.getByLabelText(/^كلمة المرور/)).toHaveAttribute('dir', 'ltr');
+    expect(screen.getByLabelText(/^رقم الهاتف/)).toHaveAttribute('dir', 'ltr');
+    expect(screen.getByLabelText('رمز الدولة')).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'مصر (+20)' })).toBeInTheDocument();
     expect(screen.queryByText(/Your name|Create your account/)).not.toBeInTheDocument();
   });
 
@@ -259,6 +335,7 @@ describe('Arabic / RTL', () => {
     expect(await screen.findByText('الاسم مطلوب')).toBeInTheDocument();
     type(/^اسمك/, 'سارة منصور');
     type(/^البريد الإلكتروني/, 'sara@example.com');
+    phoneIn('EG', '01012345678');
     type(/^كلمة المرور/, 'Str0ngPass!');
     fireEvent.click(screen.getByRole('button', { name: /^إنشاء الحساب/ }));
     expect(await screen.findByRole('alert')).toHaveTextContent('يوجد حساب بهذا البريد الإلكتروني بالفعل.');

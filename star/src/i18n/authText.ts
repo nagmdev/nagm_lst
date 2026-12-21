@@ -46,6 +46,11 @@ const en = {
   consentSuffix: '.',
   email: 'Email',
   businessEmail: 'Business Email',
+  phone: 'Phone number',
+  phoneCountry: 'Country code',
+  phoneRequired: 'Your phone number is required',
+  phoneInvalid: (country: string, example: string) =>
+    example ? `Enter a valid phone number in ${country} (e.g. ${example})` : `Enter a valid phone number in ${country}`,
   password: 'Password',
   companyName: 'Company Name',
   requiredMark: 'required',
@@ -174,6 +179,11 @@ const ar: AuthText = {
   consentSuffix: '.',
   email: 'البريد الإلكتروني',
   businessEmail: 'بريد العمل',
+  phone: 'رقم الهاتف',
+  phoneCountry: 'رمز الدولة',
+  phoneRequired: 'رقم الهاتف مطلوب',
+  phoneInvalid: (country: string, example: string) =>
+    example ? `أدخل رقم هاتف صحيحاً في ${country} (مثل \u2066${example}\u2069)` : `أدخل رقم هاتف صحيحاً في ${country}`,
   password: 'كلمة المرور',
   companyName: 'اسم الشركة',
   requiredMark: 'مطلوب',
@@ -286,6 +296,9 @@ const SERVER_AR: Record<string, string> = {
   'Password must be 128 characters or less': 'يجب ألا تزيد كلمة المرور عن 128 حرفاً',
   'Enter a valid phone number (e.g. 01012345678 or +20 101 234 5678)':
     'أدخل رقم هاتف صحيحاً (مثل 01012345678 أو ‎+20 101 234 5678)',
+  'Phone number is required': 'رقم الهاتف مطلوب',
+  'Enter a valid phone number for the selected country': 'أدخل رقم هاتف صحيحاً للدولة التي اخترتها',
+  'Choose the country of your phone number': 'اختر دولة رقم هاتفك',
   'First name is required': 'الاسم الأول مطلوب',
   'Company name is required': 'اسم الشركة مطلوب',
   'LinkedIn profile must be a valid link': 'أدخل رابط ملف صحيحاً على linkedin.com',
