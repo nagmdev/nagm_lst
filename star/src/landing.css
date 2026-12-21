@@ -558,6 +558,13 @@ html[lang="ar"] .ns-menu-head { font-family: var(--fontText); letter-spacing: 0;
   80% { transform: translateX(2px); }
 }
 .ng-error-pulse { animation: ngErrorPulse .5s ease-in-out 1, ngErrorWiggle .35s ease-in-out 1 !important; border-color: var(--danger) !important; }
+/* Reduced motion (sheet #225): no shake or glow on a failed submit (the red
+   border and the message still say what's wrong), and the sign-in/sign-up
+   switch swaps without sliding. */
+@media (prefers-reduced-motion: reduce) {
+  .ng-auth .ng-error-pulse { animation: none !important; }
+  .ng-auth-slide, .ng-auth-tab { transition: none !important; transform: none !important; }
+}
 
 /* ------------------------------------------------------------
    Product mockups (design/mock.tsx) — prefix nm-
@@ -769,3 +776,17 @@ html[lang="ar"] .ns-menu-head { font-family: var(--fontText); letter-spacing: 0;
 html[lang="ar"] .ns-kicker { font-family: var(--fontText); font-size: 12.5px; font-weight: 600; letter-spacing: 0; }
 .ns-sticky-visual { align-self: start; position: sticky; top: 112px; }
 @media (max-width: 900px) { .ns-sticky-visual { position: static; } }
+
+/* Touch: every control at least 44×44 px on a finger (sheet #224). A mouse
+   keeps the compact 36–40 px sizes above. */
+@media (pointer: coarse) {
+  .ns-iconbtn, .ns-social a { width: 44px; height: 44px; }
+  .ns-langbtn, .ns-seg button, .ns-market-pill, .ns-btn { min-height: 44px; height: auto; }
+  .ns-langbtn { min-width: 44px; }
+  /* Sign-in / sign-up: header buttons, tabs, the show-password eye and the
+     text buttons ("Forgot password?") all reach 44 px; the eye's field keeps
+     room for it. */
+  .ng-auth button { min-height: 44px; min-width: 44px; }
+  .ng-auth input.ng-auth-field:has(+ button[aria-pressed]) { padding-inline-end: 54px !important; }
+  .ng-auth label:has(> input[type="checkbox"]) { min-height: 44px; }
+}

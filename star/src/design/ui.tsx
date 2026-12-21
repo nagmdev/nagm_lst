@@ -109,8 +109,11 @@ export const links = {
 export function Logo({ size = 30 }: { size?: number }) {
   const lang = useLang();
   return (
-    <Link to="/" aria-label={lang === 'ar' ? 'نجم — الرئيسية' : 'Nagm — home'} style={{ display: 'inline-flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: 'var(--ink)' }}>
-      <img src="/nagm-mark.png" width={size} height={size} alt={lang === 'ar' ? 'شعار نجم' : 'Nagm logo'} style={{ display: 'block' }} />
+    // The link's aria-label names it; the mark inside is decorative, so a
+    // screen reader doesn't hear "Nagm logo" on top of it (sheet #225).
+    // minHeight: a 44px touch target (sheet #224).
+    <Link to="/" aria-label={lang === 'ar' ? 'نجم — الرئيسية' : 'Nagm — home'} style={{ display: 'inline-flex', alignItems: 'center', gap: 10, minHeight: 44, textDecoration: 'none', color: 'var(--ink)' }}>
+      <img src="/nagm-mark.png" width={size} height={size} alt="" style={{ display: 'block' }} />
       <span style={{ fontFamily: 'var(--fontDisplay)', fontWeight: 800, fontSize: 20, letterSpacing: lang === 'ar' ? 0 : '-0.02em' }}>{lang === 'ar' ? 'نجم' : 'Nagm'}</span>
     </Link>
   );
