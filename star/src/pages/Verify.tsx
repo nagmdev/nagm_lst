@@ -154,7 +154,7 @@ const Verify: React.FC = () => {
             }}
           />
         </div>
-        {msg && <div role="status" style={{ fontSize: 13.5, color: 'var(--ok, #1F9D57)', background: 'var(--okSoft, #E5F5EC)', padding: '10px 12px', borderRadius: 10 }}>{msg}</div>}
+        {msg && <div role="status" style={{ fontSize: 13.5, color: 'var(--okInk, #126B3C)', background: 'var(--okSoft, #E5F5EC)', padding: '10px 12px', borderRadius: 10 }}>{msg}</div>}
         {err && <div id="verify-error" role="alert" style={{ fontSize: 13.5, color: 'var(--danger, #D6453F)', background: 'var(--dangerSoft, #FCEAE9)', padding: '10px 12px', borderRadius: 10 }}>{err}</div>}
         <button
           type="submit"

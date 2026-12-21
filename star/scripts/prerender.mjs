@@ -45,8 +45,13 @@ if (!SEO_BLOCK.test(template) || !template.includes('<div id="root"></div>')) {
 // boot.js (theme before first paint) goes inline: one request fewer before the
 // page can draw. The CSP allows every inline script (boot.js + GTM bootstrap)
 // by its SHA-256 hash.
-const hashScript = (js) => `'sha256-${createHash('sha256').update(js).digest('base64')}'`;
-const BOOT = fs.readFileSync(path.join(dist, 'boot.js'), 'utf8');
+// A browser hashes an inline script AFTER the HTML parser has turned every
+// \r\n (and lone \r) into \n, so the hash is taken over the same text: a
+// dist built on Windows (CRLF checkout) used to ship hashes the CSP then
+// refused, and boot.js never ran for visitors (sheet #179).
+const lf = (js) => js.replace(/\r\n?/g, '\n');
+const hashScript = (js) => `'sha256-${createHash('sha256').update(lf(js)).digest('base64')}'`;
+const BOOT = lf(fs.readFileSync(path.join(dist, 'boot.js'), 'utf8'));
 const BOOT_HASH = hashScript(BOOT);
 const TEMPLATE_HASHES = [...template.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(([, js]) => hashScript(js));
 const SCRIPT_HASHES = [BOOT_HASH, ...TEMPLATE_HASHES].join(' ');

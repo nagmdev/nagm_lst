@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { useLang } from '../i18n/lang';
 import { useSiteText } from '../i18n/siteText';
@@ -42,6 +42,23 @@ export default function PricingPage() {
   const market = cat.market;
 
   const plans = useMemo(() => PLANS.filter((x) => x.audience === audience), [audience]);
+  // The audience tabs follow the WAI-ARIA tabs pattern (sheet #181): one tab
+  // in the Tab order, arrows move between them (reversed in Arabic), Home/End
+  // jump to the ends, and the focus follows the choice.
+  const onTabKey = (e: KeyboardEvent<HTMLButtonElement>) => {
+    const i = AUDIENCES.indexOf(audience);
+    const rtl = lang === 'ar';
+    let next = -1;
+    if (e.key === 'ArrowRight') next = rtl ? i - 1 : i + 1;
+    else if (e.key === 'ArrowLeft') next = rtl ? i + 1 : i - 1;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = AUDIENCES.length - 1;
+    else return;
+    e.preventDefault();
+    const a = AUDIENCES[(next + AUDIENCES.length) % AUDIENCES.length];
+    setAudience(a);
+    document.getElementById(`pricing-tab-${a}`)?.focus();
+  };
   // Quote-only plans (Enterprise) sit full width under the priced ones.
   const priced = plans.filter((x) => x.monthly !== undefined);
   const quoted = plans.filter((x) => x.monthly === undefined);
@@ -75,7 +92,11 @@ export default function PricingPage() {
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between' }}>
             <div className="ns-seg" role="tablist" aria-label={lang === 'ar' ? 'الفئة' : 'Audience'}>
               {AUDIENCES.map((a) => (
-                <button key={a} type="button" role="tab" aria-selected={audience === a} onClick={() => setAudience(a)}>
+                <button
+                  key={a} type="button" role="tab" id={`pricing-tab-${a}`} aria-controls="pricing-plans"
+                  aria-selected={audience === a} tabIndex={audience === a ? 0 : -1}
+                  onClick={() => setAudience(a)} onKeyDown={onTabKey}
+                >
                   <Icon name={audIcon[a]} size={16} />{audLabel[a]}
                 </button>
               ))}
@@ -127,6 +148,7 @@ export default function PricingPage() {
 
       {/* cards */}
       <Section tight>
+        <div id="pricing-plans" role="tabpanel" aria-labelledby={`pricing-tab-${audience}`}>
         <div className={`ns-pricing-grid${priced.length > 3 ? ' ns-pricing-grid--4' : ''}`}>
           {priced.map((plan) => <PlanCard key={plan.id} plan={plan} cat={cat} interval={interval} />)}
         </div>
@@ -143,6 +165,7 @@ export default function PricingPage() {
             <span className="ns-tag ns-tag--cyan">{p.tamara.badge}</span>
           </div>
         )}
+        </div>
       </Section>
 
       {/* ways to pay */}

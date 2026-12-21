@@ -16,7 +16,7 @@ interface Props {
 
 const label: React.CSSProperties = { display: 'block', fontSize: 12.5, fontWeight: 600, color: 'var(--ink2)', marginBottom: 4 };
 const input = (bad?: boolean): React.CSSProperties => ({
-  width: '100%', height: 42, borderRadius: 10, fontSize: 14, fontFamily: 'inherit', paddingInline: 12, paddingBlock: 0,
+  width: '100%', height: 46, borderRadius: 12, fontSize: 14, fontFamily: 'inherit', paddingInline: 12, paddingBlock: 0,
   border: `1px solid ${bad ? 'var(--danger)' : 'var(--line)'}`, background: 'var(--panel)', color: 'var(--ink)', outline: 'none',
   boxShadow: bad ? '0 0 0 3px var(--dangerSoft)' : 'none',
 });
@@ -35,7 +35,9 @@ const LayoffFields: React.FC<Props> = ({ t, value, onChange, issues }) => {
     boxShadow: active ? '0 1px 3px rgba(0,0,0,.08)' : 'none',
   });
   return (
-    <div style={{ marginBottom: 16, border: `1px solid ${value.on ? 'var(--brandBorder)' : 'var(--line)'}`, borderRadius: 12, background: value.on ? 'var(--brandSoft)' : 'transparent', transition: 'background .15s, border-color .15s' }}>
+    // .ng-layoff (landing.css) gives these fields the sign-up form's own focus
+    // ring and its 16px mobile text (no iOS zoom), sheet #184.
+    <div className="ng-layoff" style={{ marginBottom: 16, border: `1px solid ${value.on ? 'var(--brandBorder)' : 'var(--line)'}`, borderRadius: 12, background: value.on ? 'var(--brandSoft)' : 'transparent', transition: 'background .15s, border-color .15s' }}>
       <button
         type="button"
         role="switch"
