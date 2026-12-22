@@ -161,7 +161,8 @@ const Verify: React.FC = () => {
           disabled={busy}
           style={{
             width: '100%', height: 48, borderRadius: 12, border: 'none',
-            background: busy ? 'var(--line)' : 'var(--grad)', color: '#fff',
+            // While busy: dark text on the grey (white on it was 1.2:1; sheet #236).
+                  background: busy ? 'var(--line)' : 'var(--grad)', color: busy ? 'var(--ink2)' : '#fff',
             fontFamily: 'inherit', fontSize: 15, fontWeight: 700, cursor: busy ? 'not-allowed' : 'pointer',
           }}
         >

@@ -787,6 +787,10 @@ html[lang="ar"] .ns-kicker { font-family: var(--fontText); font-size: 12.5px; fo
      text buttons ("Forgot password?") all reach 44 px; the eye's field keeps
      room for it. */
   .ng-auth button { min-height: 44px; min-width: 44px; }
-  .ng-auth input.ng-auth-field:has(+ button[aria-pressed]) { padding-inline-end: 54px !important; }
+  /* The eye sits at the page's inline end, but the password field itself is
+     dir="ltr": padding-inline-end on the field put the room on the wrong side
+     in Arabic, under the eye (sheet #228). Follow the page's direction. */
+  html:not([dir="rtl"]) .ng-auth input.ng-auth-field:has(+ button[aria-pressed]) { padding-right: 54px !important; }
+  html[dir="rtl"] .ng-auth input.ng-auth-field:has(+ button[aria-pressed]) { padding-left: 54px !important; }
   .ng-auth label:has(> input[type="checkbox"]) { min-height: 44px; }
 }

@@ -1048,7 +1048,8 @@ const AuthPage: React.FC = () => {
                 disabled={busy || transitioning}
                 style={{
                   width: '100%', height: 48, borderRadius: 12, border: 'none',
-                  background: busy ? 'var(--line)' : 'var(--grad)', color: '#fff',
+                  // While busy: dark text on the grey (white on it was 1.2:1; sheet #236).
+                  background: busy ? 'var(--line)' : 'var(--grad)', color: busy ? 'var(--ink2)' : '#fff',
                   fontFamily: 'inherit', fontSize: 15, fontWeight: 700,
                   cursor: busy ? 'not-allowed' : 'pointer',
                   boxShadow: busy ? 'none' : '0 6px 18px var(--brandShadow)',

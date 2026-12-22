@@ -17,6 +17,8 @@ const OPERATOR = {
   en: `Nagm is operated by ${COMPANY.nameEn || COMPANY.nameAr}, a company registered in the Kingdom of Saudi Arabia, commercial registration no. ${COMPANY.crNumber}.`,
   ar: `يدير نجم ${COMPANY.nameAr}، المسجّلة في المملكة العربية السعودية بسجل تجاري رقم ${COMPANY.crNumber}.`,
 };
+// In Arabic an address that ends a line carries no full stop: beside an
+// address the stop reads as part of it (sheet #235).
 const SUPPORT = 'support@nagm.io';
 
 const termsEn: LegalDoc = {
@@ -181,7 +183,7 @@ const termsAr: LegalDoc = {
       body: [
         'تخضع هذه الشروط لأنظمة المملكة العربية السعودية، دون المساس بأي حقوق يمنحها لك قانون بلدك بصفتك مستهلكاً.',
         OPERATOR.ar,
-        'للاستفسارات: ' + SUPPORT + '.',
+        'للاستفسارات: ' + SUPPORT,
       ],
     },
   ],
@@ -377,7 +379,7 @@ const privacyAr: LegalDoc = {
       body: [
         'سنحدّث هذه السياسة عند تغيّر ممارساتنا، ونخبرك داخل التطبيق أو بالبريد الإلكتروني عندما يكون التعديل جوهرياً.',
         OPERATOR.ar + ' وهي المسؤولة عن بياناتك الشخصية وفق هذه السياسة.',
-        'للاستفسارات أو الطلبات المتعلقة ببياناتك: ' + SUPPORT + '.',
+        'للاستفسارات أو الطلبات المتعلقة ببياناتك: ' + SUPPORT,
       ],
     },
   ],
@@ -479,7 +481,7 @@ const refundAr: LegalDoc = {
     },
     {
       id: 'contact', title: '6. الاستفسارات',
-      body: ['لأي سؤال عن عملية خصم أو فاتورة أو استرداد: ' + SUPPORT + '.', OPERATOR.ar],
+      body: ['لأي سؤال عن عملية خصم أو فاتورة أو استرداد: ' + SUPPORT, OPERATOR.ar],
     },
   ],
 };
