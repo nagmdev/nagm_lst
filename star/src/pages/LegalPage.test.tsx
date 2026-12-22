@@ -120,4 +120,12 @@ describe('emails inside Arabic text (sheet #216)', () => {
     expect(runs).toContain('support@nagm.io');
     expect(runs.every((r) => !/^\.|\.$/.test(r || ''))).toBe(true);
   });
+
+  it('isolates app.nagm.io whole, and an address ending an Arabic line has no full stop beside it (#235)', () => {
+    act(() => setLang('ar'));
+    const { container } = renderDoc('privacy');
+    const runs = [...container.querySelectorAll('bdi[dir="ltr"]')].map((b) => b.textContent);
+    expect(runs).toContain('app.nagm.io');
+    expect(container.textContent).not.toMatch(/support@nagm\.io\./);
+  });
 });

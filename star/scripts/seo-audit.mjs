@@ -185,8 +185,18 @@ for (const u of URLS) {
   check(h1.length === 1 && h1[0].textContent.trim().length > 3, where, `${h1.length} <h1> in the pre-rendered page`);
   const words = (body?.textContent ?? '').replace(/\s+/g, ' ').trim();
   check(words.length > 600, where, `only ${words.length} characters of text without JavaScript`);
-  // Some SEO tools count an empty alt as missing: every image here says what it is.
-  for (const img of $$('img')) check((img.getAttribute('alt') ?? '').trim().length > 0, where, `<img src="${img.getAttribute('src')}"> has no alt text`);
+  // Every image says what it is, or is explicitly decorative: alt="" inside a
+  // link whose own text names it (the logo beside the word "Nagm" would
+  // otherwise be read twice; sheet #238). A missing alt always fails.
+  const labeledLink = (img) => {
+    const a = img.closest('a, button');
+    return !!a && ((a.getAttribute('aria-label') ?? '').trim().length > 0 || (a.textContent ?? '').trim().length > 0);
+  };
+  for (const img of $$('img')) {
+    const alt = img.getAttribute('alt');
+    const ok = (alt ?? '').trim().length > 0 || (alt === '' && labeledLink(img));
+    check(ok, where, `<img src="${img.getAttribute('src')}"> has no alt text`);
+  }
   // Links crawlers should not follow: sign-in/sign-up (noindex) and any internal URL with parameters.
   for (const a of $$('#root a[href]')) {
     const h = a.getAttribute('href');

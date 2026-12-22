@@ -6,9 +6,9 @@ import { Shell, Eyebrow, usePageMeta } from '../design/ui';
 /**
  * Emails and web addresses inside Arabic text are isolated left-to-right:
  * otherwise the sentence's full stop jumped to the front (".support@nagm.io")
- * (sheet #216).
+ * (sheet #216). Subdomains too: app.nagm.io (sheet #235).
  */
-const LTR_RUN = /([\w.+-]+@[\w-]+(?:\.[\w-]+)+|(?:https?:\/\/)?nagm\.io(?:\/[\w/-]*)?)/g;
+const LTR_RUN = /([\w.+-]+@[\w-]+(?:\.[\w-]+)+|(?:https?:\/\/)?(?:[\w-]+\.)*nagm\.io(?:\/[\w/-]*)?)/g;
 function withLtrRuns(text: string) {
   return text.split(LTR_RUN).map((part, i) => (i % 2 === 1 ? <bdi key={i} dir="ltr">{part}</bdi> : part));
 }

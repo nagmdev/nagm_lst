@@ -85,7 +85,14 @@ const JobTitlePicker: React.FC<Props> = ({ id, name, value, onChange, lang, plac
             if (active >= 0 && options[active]) choose(options[active]); else settle();
           } else if (e.key === 'Escape' && open) { e.preventDefault(); setQuery(null); setOpen(false); }
         }}
-        style={{ ...style, paddingInlineEnd: 32, backgroundImage: 'none' }}
+        // The arrow sits at the page's inline end, but the field is dir="auto"
+        // (an empty one can resolve to left-to-right): room for the arrow is
+        // kept on the page's side, and the Arabic placeholder starts on the
+        // right, clear of it (sheet #228).
+        style={{
+          ...style, backgroundImage: 'none',
+          ...(lang === 'ar' ? { paddingLeft: 32, textAlign: 'right' as const } : { paddingRight: 32 }),
+        }}
       />
       <span aria-hidden="true" style={{ position: 'absolute', insetInlineEnd: 12, top: 21, transform: 'translateY(-50%)', color: 'var(--ink3)', fontSize: 11, pointerEvents: 'none' }}>▼</span>
       <ul ref={listRef} id={listId} role="listbox" aria-label={listLabel || placeholder} hidden={!open} style={open ? list : { display: 'none' }}>

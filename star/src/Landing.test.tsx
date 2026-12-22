@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { render, screen, fireEvent, act, within, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, createEvent, act, within, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import Landing from './Landing';
 import { APP_ORIGIN } from './auth';
@@ -116,6 +116,26 @@ describe('home page', () => {
     expect(within(panel).getByRole('link', { name: /Team collaboration/ })).toHaveAttribute('href', '/en/companies#team');
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('region', { name: 'Products' })).not.toBeInTheDocument();
+  });
+
+  it('a click on a menu the mouse opened by hovering keeps it open; a second click closes it (#234)', () => {
+    renderHome();
+    const trigger = screen.getByRole('button', { name: 'Products' });
+    // jsdom has no PointerEvent: give the events the pointer type a mouse sends.
+    const mouse = (type: 'pointerOver' | 'pointerOut') => {
+      const ev = createEvent[type](trigger);
+      Object.defineProperty(ev, 'pointerType', { value: 'mouse' });
+      fireEvent(trigger, ev);
+    };
+    mouse('pointerOver');
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    // Pinned: moving the mouse away does not close it.
+    mouse('pointerOut');
+    expect(screen.getByRole('region', { name: 'Products' })).toBeInTheDocument();
+    fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
   });
 });
 

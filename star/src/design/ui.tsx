@@ -206,6 +206,11 @@ export function Nav() {
   const [drawer, setDrawer] = useState(false);
   const [menu, setMenu] = useState<MenuKey | null>(null);
   const closeTimer = useRef<number | null>(null);
+  // A menu the mouse opened by hovering is not pinned: a click on its button
+  // pins it open instead of closing it, which is what the click looked like
+  // to the person (sheet #234). A pinned menu stays until clicked again,
+  // Escape, or a click elsewhere.
+  const pinned = useRef(false);
   const headerRef = useRef<HTMLElement>(null);
   const { pathname, hash } = useLocation();
   useEffect(() => { setDrawer(false); setMenu(null); }, [pathname, hash]);
@@ -213,7 +218,13 @@ export function Nav() {
 
   const cancelClose = () => { if (closeTimer.current) { window.clearTimeout(closeTimer.current); closeTimer.current = null; } };
   const openMenu = (k: MenuKey) => { cancelClose(); setMenu(k); };
-  const closeSoon = () => { cancelClose(); closeTimer.current = window.setTimeout(() => setMenu(null), 140); };
+  const closeSoon = () => { cancelClose(); if (pinned.current) return; closeTimer.current = window.setTimeout(() => setMenu(null), 140); };
+  useEffect(() => { if (!menu) pinned.current = false; }, [menu]);
+  const clickMenu = (k: MenuKey) => {
+    if (menu === k && pinned.current) { pinned.current = false; setMenu(null); return; }
+    pinned.current = true;
+    openMenu(k);
+  };
 
   useEffect(() => {
     if (!menu) return;
@@ -246,10 +257,10 @@ export function Nav() {
     <button
       type="button" className="ns-nav-link" data-menu={k}
       aria-expanded={menu === k} aria-controls={`ns-mega-${k}`}
-      onClick={() => (menu === k ? setMenu(null) : openMenu(k))}
+      onClick={() => clickMenu(k)}
       // Hover opens only for a mouse: a tap fired the hover first, then the
       // click closed the menu again, so it never opened on touch (sheet #217).
-      onPointerEnter={(e) => { if (e.pointerType === 'mouse') openMenu(k); }}
+      onPointerEnter={(e) => { if (e.pointerType !== 'mouse') return; if (menu !== k) pinned.current = false; openMenu(k); }}
       onPointerLeave={(e) => { if (e.pointerType === 'mouse') closeSoon(); }}
     >
       {label}
