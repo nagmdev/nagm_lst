@@ -90,7 +90,7 @@ describe('home page', () => {
     expect(screen.getByTestId('company-start-cta')).toHaveAttribute('href', '/register?role=company');
   });
 
-  it("links Nagm's four social accounts from the footer, in a new tab", () => {
+  it("links Nagm's three social accounts from the footer, in a new tab", () => {
     renderHome();
     const social = within(screen.getByRole('contentinfo')).getByRole('list', { name: 'Nagm on social media' });
     const links = within(social).getAllByRole('link');
@@ -98,7 +98,6 @@ describe('home page', () => {
       ['Nagm on Facebook', 'https://www.facebook.com/nagmio2025'],
       ['Nagm on Instagram', 'https://www.instagram.com/nagm._2025'],
       ['Nagm on YouTube', 'https://www.youtube.com/@Nagm-io'],
-      ['Nagm on X', 'https://x.com/Nagm_2025'],
     ]);
     for (const a of links) {
       expect(a).toHaveAttribute('target', '_blank');
