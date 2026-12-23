@@ -43,7 +43,6 @@ const SOCIAL = [
   'https://www.facebook.com/nagmio2025',
   'https://www.instagram.com/nagm._2025',
   'https://www.youtube.com/@Nagm-io',
-  'https://x.com/Nagm_2025',
 ];
 const PAGES = ['/', '/job-seekers', '/companies', '/pricing', '/about', '/terms', '/privacy', '/refund'];
 const URLS = PAGES.flatMap((p) => [

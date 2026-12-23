@@ -44,7 +44,6 @@ describe('what search engines read about each page', () => {
       'https://www.facebook.com/nagmio2025',
       'https://www.instagram.com/nagm._2025',
       'https://www.youtube.com/@Nagm-io',
-      'https://x.com/Nagm_2025',
     ]);
     expect(ld['@graph'].map((n: { '@type': string }) => n['@type'])).toEqual(['Organization', 'WebSite', 'AboutPage', 'BreadcrumbList']);
     expect(org.areaServed.map((c: { name: string }) => c.name)).toEqual(['EG', 'SA', 'AE']);

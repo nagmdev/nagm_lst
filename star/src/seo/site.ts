@@ -20,10 +20,8 @@ export const SOCIAL = [
   { key: 'facebook', label: 'Facebook', url: 'https://www.facebook.com/nagmio2025' },
   { key: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/nagm._2025' },
   { key: 'youtube', label: 'YouTube', url: 'https://www.youtube.com/@Nagm-io' },
-  { key: 'x', label: 'X', url: 'https://x.com/Nagm_2025' },
 ] as const;
 export type SocialKey = (typeof SOCIAL)[number]['key'];
-const X_HANDLE = '@Nagm_2025';
 
 interface PageCopy { title: string; description: string }
 
@@ -233,7 +231,6 @@ export function headTags(page: PagePath, lang: Lang): HeadTag[] {
     meta('property', 'og:image:height', '630'),
     meta('property', 'og:image:alt', imageAlt),
     meta('name', 'twitter:card', 'summary_large_image'),
-    meta('name', 'twitter:site', X_HANDLE),
     meta('name', 'twitter:title', copy.title),
     meta('name', 'twitter:description', copy.description),
     meta('name', 'twitter:image', image),

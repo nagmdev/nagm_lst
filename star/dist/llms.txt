@@ -9,7 +9,7 @@ Nagm is used by job seekers to build a professional profile and CV, check how we
 - Markets: Egypt (EGP), Saudi Arabia (SAR), United Arab Emirates (AED); US dollars elsewhere
 - Languages: Arabic (default, right-to-left) and English
 - Contact: support@nagm.io (support), sales@nagm.io (sales)
-- Social: [Facebook](https://www.facebook.com/nagmio2025), [Instagram](https://www.instagram.com/nagm._2025), [YouTube](https://www.youtube.com/@Nagm-io), [X](https://x.com/Nagm_2025)
+- Social: [Facebook](https://www.facebook.com/nagmio2025), [Instagram](https://www.instagram.com/nagm._2025), [YouTube](https://www.youtube.com/@Nagm-io)
 
 ## Pages (English)
 - [Nagm | AI hiring platform for job seekers and companies](https://nagm.io/en): Nagm is an AI-powered hiring platform: a profile, CV builder and job match analysis for job seekers, plus hiring tools for companies.
