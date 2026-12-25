@@ -26,6 +26,11 @@ describe("Nagm's Meta pixel", () => {
     expect(calls().filter((c) => c[0] === 'trackSingle')).toEqual([['trackSingle', '1797087408040808', 'PageView'], ['trackSingle', '1797087408040808', 'PageView']]);
   });
 
+  it("turns off Meta's own PageView on history moves, which doubled ours", () => {
+    trackPageView();
+    expect(window.fbq?.disablePushState).toBe(true);
+  });
+
   it('a recruiter sign-up sends nothing (only companies and candidates are tracked)', () => {
     trackSignup('recruiter');
     expect(calls().filter((c) => String(c[0]).startsWith('track'))).toEqual([]);
