@@ -2,7 +2,8 @@
  * Feature #1 — sign-up on nagm.io. Renders the real page; only the API calls
  * are mocked, so nothing leaves the test.
  */
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
+import { __resetMetaPixelForTests } from '../utils/metaPixel';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
@@ -168,6 +169,46 @@ describe('validation before anything is sent', () => {
     submit();
     expect(await screen.findByText(/Use your company email/)).toBeInTheDocument();
     expect(api.register).not.toHaveBeenCalled();
+  });
+});
+
+describe("Nagm's Meta pixel hears a sign-up once the account exists", () => {
+  const fbqCalls = () => (window.fbq as unknown as { queue: unknown[][] } | undefined)?.queue.map((a) => Array.from(a as unknown[])) ?? [];
+  beforeEach(() => {
+    vi.stubEnv('VITE_TRACKING', 'on');
+    __resetMetaPixelForTests();
+    delete window.fbq;
+    delete window._fbq;
+  });
+  afterEach(() => { vi.unstubAllEnvs(); });
+
+  it('a company: CompleteRegistration, after the API made the account', async () => {
+    renderSignup('/register?role=company');
+    expect(fbqCalls().some((c) => c[2] === 'CompleteRegistration')).toBe(false);
+    fill({ company: 'Tie Apps', name: 'Mahmoud Hashim', email: 'admin@tieapps.com' });
+    submit();
+    await screen.findByText('verify page');
+    expect(fbqCalls()).toContainEqual(['trackSingle', '1797087408040808', 'CompleteRegistration', { content_name: 'company', status: 'account_created' }]);
+    expect(fbqCalls().some((c) => c[2] === 'CandidateSignup')).toBe(false);
+  });
+
+  it('a candidate: CandidateSignup, never CompleteRegistration', async () => {
+    renderSignup();
+    fill();
+    submit();
+    await screen.findByText('verify page');
+    expect(fbqCalls()).toContainEqual(['trackSingleCustom', '1797087408040808', 'CandidateSignup', { content_name: 'candidate' }]);
+    expect(fbqCalls().some((c) => c[2] === 'CompleteRegistration')).toBe(false);
+  });
+
+  it('nothing when the API refuses the sign-up', async () => {
+    api.register.mockRejectedValue({ response: { status: 400, data: { error: 'Bad' } } });
+    renderSignup('/register?role=company');
+    fill({ company: 'Tie Apps', name: 'Mahmoud Hashim', email: 'admin@tieapps.com' });
+    submit();
+    await waitFor(() => expect(api.register).toHaveBeenCalled());
+    await waitFor(() => expect(screen.getByRole('button', { name: /^Create account/ })).not.toBeDisabled());
+    expect(fbqCalls().some((c) => c[2] === 'CompleteRegistration' || c[2] === 'CandidateSignup')).toBe(false);
   });
 });
 

@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
+import { trackSignup } from '../utils/metaPixel';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Building2, Check, Eye, EyeOff, Mail, ArrowLeft, ArrowRight, User } from '../design/glyphs';
 import AuthShell from './AuthShell';
@@ -321,6 +322,8 @@ const AuthPage: React.FC = () => {
       if (offersLayoff) payload.layoff = layoffPayload(layoff);
       try {
         const created = await authApi.register(payload);
+        // The account exists now: tell Nagm's Meta pixel (an invited teammate joins a company, not a sign-up for ads).
+        if (!invited) trackSignup(role);
         // Registration sends an OTP; verify it, then we auto-sign-in and hand off.
         // The password stays in memory for that sign-in — never in history.state,
         // which the browser keeps (and restores) with the page history.

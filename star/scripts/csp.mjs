@@ -10,12 +10,12 @@
 export function buildCsp({ scriptHashes, apiOrigin = '' }) {
   return [
     "default-src 'self'",
-    `script-src 'self' ${scriptHashes} https://www.googletagmanager.com https://*.googletagmanager.com https://tagmanager.google.com https://www.google-analytics.com https://*.google-analytics.com https://*.doubleclick.net https://*.googleadservices.com https://*.googlesyndication.com https://www.google.com https://vercel.live`,
+    `script-src 'self' ${scriptHashes} https://www.googletagmanager.com https://*.googletagmanager.com https://tagmanager.google.com https://www.google-analytics.com https://*.google-analytics.com https://*.doubleclick.net https://*.googleadservices.com https://*.googlesyndication.com https://www.google.com https://vercel.live https://connect.facebook.net`,
     // React writes style="" attributes; allow Google Tag Manager / Tag Assistant / Vercel Toolbar styles too.
     "style-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://*.googletagmanager.com https://tagmanager.google.com https://fonts.googleapis.com https://vercel.live",
     "img-src 'self' data: https:",
     "font-src 'self' https://fonts.gstatic.com https://vercel.live data:",
-    `connect-src 'self'${apiOrigin ? ` ${apiOrigin}` : ''} https://www.googletagmanager.com https://*.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.doubleclick.net https://*.googleadservices.com https://*.googlesyndication.com https://www.google.com https://www.google.com.eg https://www.google.com.sa https://www.google.ae https://www.google.co.uk https://vercel.live wss://vercel.live wss://*.pusher.com https://*.pusher.com`,
+    `connect-src 'self'${apiOrigin ? ` ${apiOrigin}` : ''} https://www.googletagmanager.com https://*.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.doubleclick.net https://*.googleadservices.com https://*.googlesyndication.com https://www.google.com https://www.google.com.eg https://www.google.com.sa https://www.google.ae https://www.google.co.uk https://vercel.live wss://vercel.live wss://*.pusher.com https://*.pusher.com https://www.facebook.com https://connect.facebook.net`,
     "frame-src 'self' https://www.googletagmanager.com https://*.doubleclick.net https://www.google.com https://vercel.live",
     "manifest-src 'self'",
     "base-uri 'self'",

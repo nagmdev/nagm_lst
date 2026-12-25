@@ -45,6 +45,9 @@ describe('nagm.io security headers', () => {
     const scripts = directive('script-src');
     expect(scripts).toContain("'self'");
     expect(scripts).toContain('https://www.googletagmanager.com');
+    // Nagm's Meta pixel: its loader, and where it reports.
+    expect(scripts).toContain('https://connect.facebook.net');
+    expect(directive('connect-src')).toContain('https://www.facebook.com');
     expect(scripts).not.toMatch(/unsafe-inline|unsafe-eval|\*(?!\.)| https?: /);
     expect(directive('script-src')).toContain("'sha256-abc='");
     expect(directive('object-src')).toBe("object-src 'none'");
