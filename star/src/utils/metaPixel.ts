@@ -15,6 +15,7 @@
 
 type Fbq = ((...args: unknown[]) => void) & {
   callMethod?: (...args: unknown[]) => void;
+  disablePushState?: boolean;
   queue: unknown[];
   push: Fbq;
   loaded: boolean;
@@ -60,6 +61,8 @@ const ready = (): Fbq | null => {
     window.fbq = n;
     fbq = n;
   }
+  // Meta's own PageView on every history.pushState doubled ours (MetaPixelPageViews).
+  fbq.disablePushState = true;
   if (!document.querySelector(`script[src="${PIXEL_SCRIPT_SRC}"]`)) {
     const s = document.createElement('script');
     s.async = true;
