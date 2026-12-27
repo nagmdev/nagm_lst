@@ -579,3 +579,76 @@ describe('Layoff (candidates)', () => {
     }
   });
 });
+
+describe('the sign-up funnel (admin console + GA4) hears each step, and nothing personal', () => {
+  let beacons: Array<Record<string, string>> = [];
+  const gaEvents = () => ((window.dataLayer ?? []) as unknown[]).map((a) => Array.from(a as ArrayLike<unknown>)).filter((a) => a[0] === 'event');
+  beforeEach(async () => {
+    vi.stubEnv('VITE_TRACKING', 'on');
+    const { __resetAnalyticsForTests } = await import('../utils/analytics');
+    __resetAnalyticsForTests();
+    __resetMetaPixelForTests();
+    window.dataLayer = [];
+    delete window.gtag;
+    beacons = [];
+    Object.defineProperty(navigator, 'sendBeacon', {
+      configurable: true,
+      value: vi.fn((url: string, blob: Blob) => {
+        expect(url).toMatch(/\/funnel\/events$/);
+        // jsdom's Blob has no .text(); FileReader reads it.
+        const fr = new FileReader();
+        fr.onload = () => beacons.push(JSON.parse(String(fr.result)));
+        fr.readAsText(blob);
+        return true;
+      }),
+    });
+  });
+  afterEach(() => { vi.unstubAllEnvs(); });
+  const steps = () => beacons.map((b) => [b.step, b.role, b.detail].filter(Boolean).join(':'));
+
+  it('a candidate: view → start (once) → submit → created, to the API and to GA4', async () => {
+    renderSignup();
+    fill();
+    submit();
+    await screen.findByText('verify page');
+    await waitFor(() => expect(steps()).toEqual(['view:candidate', 'start:candidate', 'submit:candidate', 'created:candidate']));
+    const sids = new Set(beacons.map((b) => b.sid));
+    expect(sids.size).toBe(1);
+    expect([...sids][0]).toMatch(/^[a-f0-9]{24}$/);
+    const names = gaEvents().map((e) => e[1]);
+    expect(names).toEqual(expect.arrayContaining(['sign_up_view', 'sign_up_start', 'sign_up_submit', 'sign_up']));
+    expect(gaEvents().find((e) => e[1] === 'sign_up')?.[2]).toMatchObject({ method: 'email', account_type: 'candidate' });
+    // Never what they typed.
+    const sent = JSON.stringify([beacons, gaEvents()]);
+    for (const typed of ['sara@example.com', 'Sara Mansour', 'Str0ngPass!', '1012345678']) expect(sent).not.toContain(typed);
+  });
+
+  it('a company on a free email: the field and the reason that stopped it', async () => {
+    renderSignup('/register?role=company');
+    fill({ company: 'Tie Apps', name: 'Mahmoud Hashim', email: 'someone@gmail.com' });
+    submit();
+    await waitFor(() => expect(steps()).toContain('invalid:company:email_free_domain'));
+    expect(steps()).not.toContain('submit:company');
+    expect(gaEvents().find((e) => e[1] === 'sign_up_field_error')?.[2]).toMatchObject({ field: 'email_free_domain', account_type: 'company' });
+    expect(JSON.stringify(beacons)).not.toContain('gmail');
+  });
+
+  it("the API's refusal code, when the server says no", async () => {
+    api.register.mockRejectedValue({ response: { status: 400, data: { error: 'Bad', code: 'PHONE_INVALID' } } });
+    renderSignup();
+    fill();
+    submit();
+    await waitFor(() => expect(steps()).toContain('error:candidate:PHONE_INVALID'));
+    expect(steps()).not.toContain('created:candidate');
+  });
+
+  it('off the live site, nothing at all', async () => {
+    vi.stubEnv('VITE_TRACKING', 'off');
+    renderSignup();
+    fill();
+    submit();
+    await screen.findByText('verify page');
+    expect(navigator.sendBeacon).not.toHaveBeenCalled();
+    expect(gaEvents()).toEqual([]);
+  });
+});

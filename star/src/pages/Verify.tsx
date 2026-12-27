@@ -8,6 +8,7 @@ import AuthShell from './AuthShell';
 import { authApi, handoffToApp, apiError, pendingSignInFor, forgetPendingSignIn } from '../auth';
 import type { LayoffSignup } from '../auth';
 import { useAuthText, localizeServerMessage } from '../i18n/authText';
+import { trackFunnel, rememberedFunnelRole, verifyFailureCode } from '../utils/analytics';
 
 interface VState { email?: string; rememberMe?: boolean; returnTo?: string | null; notice?: 'codeNotSent' | 'pendingAccount'; layoff?: LayoffSignup }
 
@@ -41,6 +42,13 @@ const Verify: React.FC = () => {
 
   const BackArrow = t.isAr ? ArrowRight : ArrowLeft;
 
+  // Sign-up funnel: the code page was reached (under the type picked at sign-up).
+  const funnelRole = rememberedFunnelRole();
+  useEffect(() => {
+    if (email) trackFunnel('verify_view', { role: funnelRole, onlyOnce: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [email]);
+
   if (!email) {
     // Reached directly without an email in flight — send them to sign in.
     return (
@@ -61,6 +69,7 @@ const Verify: React.FC = () => {
     setMsg('');
     // The server only accepts exactly 6 digits; say so without a round trip.
     if (!/^\d{6}$/.test(code)) {
+      trackFunnel('verify_error', { role: funnelRole, detail: 'CODE_FORMAT', onlyOnce: true });
       setErr(t.enterCode);
       return;
     }
@@ -69,16 +78,19 @@ const Verify: React.FC = () => {
     try {
       await (state?.layoff ? authApi.verifyEmail(email, code, state.layoff) : authApi.verifyEmail(email, code));
     } catch (e2) {
+      trackFunnel('verify_error', { role: funnelRole, detail: verifyFailureCode(e2) });
       setErr(tr(apiError(e2, t.failCode)));
       setBusy(false);
       return;
     }
+    trackFunnel('verified', { role: funnelRole });
     // Code accepted and the account is now active. Sign in + hand off separately,
     // so a transient sign-in blip isn't mislabelled as a bad code.
     try {
       if (password) {
         const tokens = await authApi.login(email, password, remember);
         forgetPendingSignIn();
+        trackFunnel('handoff', { role: funnelRole });
         await handoffToApp(tokens, remember, state?.returnTo);
         return;
       }
@@ -96,6 +108,7 @@ const Verify: React.FC = () => {
     if (resending || wait > 0) return; // guard against a double-tap firing two /resend calls
     setResending(true);
     setErr(''); setMsg('');
+    trackFunnel('verify_resend', { role: funnelRole });
     try { await authApi.resend(email); setMsg(t.newCodeSent); setWait(RESEND_SECONDS); }
     catch (e2) { setErr(tr(apiError(e2, t.failResendVerify))); }
     finally { setResending(false); }
