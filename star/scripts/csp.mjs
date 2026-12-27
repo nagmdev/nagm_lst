@@ -15,7 +15,7 @@ export function buildCsp({ scriptHashes, apiOrigin = '' }) {
     "style-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://*.googletagmanager.com https://tagmanager.google.com https://fonts.googleapis.com https://vercel.live",
     "img-src 'self' data: https:",
     "font-src 'self' https://fonts.gstatic.com https://vercel.live data:",
-    `connect-src 'self'${apiOrigin ? ` ${apiOrigin}` : ''} https://www.googletagmanager.com https://*.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.doubleclick.net https://*.googleadservices.com https://*.googlesyndication.com https://www.google.com https://www.google.com.eg https://www.google.com.sa https://www.google.ae https://www.google.co.uk https://vercel.live wss://vercel.live wss://*.pusher.com https://*.pusher.com https://www.facebook.com https://connect.facebook.net`,
+    `connect-src 'self'${apiOrigin ? ` ${apiOrigin}` : ''} https://www.googletagmanager.com https://*.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.doubleclick.net https://*.googleadservices.com https://*.googlesyndication.com https://www.google.com https://www.google.com.eg https://www.google.com.sa https://www.google.ae https://www.google.co.uk https://vercel.live wss://vercel.live wss://*.pusher.com https://*.pusher.com https://www.facebook.com https://connect.facebook.net https://2c-1138a2e087744ef69e662051fe044c44.ecs.us-west-1.on.aws https://snofje0za8n8.cloud.run`,
     "frame-src 'self' https://www.googletagmanager.com https://*.doubleclick.net https://www.google.com https://vercel.live",
     "manifest-src 'self'",
     "base-uri 'self'",
