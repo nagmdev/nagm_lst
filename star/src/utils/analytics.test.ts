@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { GA_MEASUREMENT_ID, GA_SCRIPT_SRC, safeLocation, trackGaPageView, funnelSessionId, __resetAnalyticsForTests } from './analytics';
+import { GA_MEASUREMENT_ID, GA_SCRIPT_SRC, safeLocation, trackGaPageView, watchGaPageViews, funnelSessionId, __resetAnalyticsForTests } from './analytics';
 
 const layer = () => ((window.dataLayer ?? []) as unknown[]).map((a) => Array.from(a as ArrayLike<unknown>));
 
@@ -19,16 +19,36 @@ describe('Google Analytics 4 on nagm.io', () => {
     trackGaPageView();
     trackGaPageView();
     expect(document.querySelectorAll(`script[src="${GA_SCRIPT_SRC}"]`).length).toBe(1);
-    expect(layer().filter((a) => a[0] === 'config')).toEqual([['config', 'G-MEJW4YN635', { send_page_view: false, page_location: window.location.href }]]);
-    // Google's automatic events read the (redacted) location we set.
-    expect(layer().filter((a) => a[0] === 'set')[0]).toEqual(['set', { page_location: window.location.href, page_title: document.title }]);
+    // Nothing to hide here, so no page_location is pinned (it is sticky for Google's own events).
+    expect(layer().filter((a) => a[0] === 'config')).toEqual([['config', 'G-MEJW4YN635', { send_page_view: false }]]);
+    expect(layer().some((a) => a[0] === 'set')).toBe(false);
     expect(layer().filter((a) => a[0] === 'event' && a[1] === 'page_view')).toHaveLength(2);
+  });
+
+  it("one page view on arrival; moves are left to GA4's own history page_view; a secret address is pinned redacted, then unpinned", () => {
+    window.history.replaceState({}, '', '/register?email=a%40b.com&returnTo=%2Finvite%2Ftok123');
+    watchGaPageViews();
+    const views = () => layer().filter((a) => a[0] === 'event' && a[1] === 'page_view');
+    const sets = () => layer().filter((a) => a[0] === 'set').map((a) => (a[1] as { page_location: string }).page_location);
+    expect(views()).toHaveLength(1);
+    expect((views()[0][2] as { page_location: string }).page_location).toBe(`${window.location.origin}/register?email=redacted&returnTo=redacted`);
+    expect(layer().find((a) => a[0] === 'config')?.[2]).toEqual({ send_page_view: false, page_location: `${window.location.origin}/register?email=redacted&returnTo=redacted` });
+    window.history.pushState({}, '', '/login?email=c%40d.com');
+    expect(sets()).toEqual([`${window.location.origin}/login?email=redacted`]);
+    window.history.pushState({}, '', '/verify');
+    expect(sets()).toEqual([`${window.location.origin}/login?email=redacted`, `${window.location.origin}/verify`]);
+    window.history.pushState({}, '', '/en/pricing');
+    expect(sets()).toHaveLength(2); // nothing pinned, nothing to unpin
+    expect(views()).toHaveLength(1);
+    expect(JSON.stringify(layer())).not.toMatch(/a%40b|c%40d|tok123/);
   });
 
   it('never hands Google an address or a code from the URL', () => {
     expect(safeLocation('https://nagm.io/register?email=a%40b.com&role=company&returnTo=x'))
       .toBe('https://nagm.io/register?email=redacted&role=company&returnTo=x');
     expect(safeLocation('https://nagm.io/reset?otp=123456&token=abc')).toBe('https://nagm.io/reset?otp=redacted&token=redacted');
+    expect(safeLocation('https://nagm.io/login?returnTo=%2Finvite%2Fabc')).toBe('https://nagm.io/login?returnTo=redacted');
+    expect(safeLocation('https://nagm.io/login?returnTo=%2Fjobs%2F12')).toBe('https://nagm.io/login?returnTo=%2Fjobs%2F12');
   });
 
   it('off the live site: no script, no events', () => {

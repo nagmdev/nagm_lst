@@ -33,6 +33,8 @@ declare global {
 }
 
 let gaReady = false;
+/** Whether a redacted page_location is pinned for Google's automatic events. */
+let pinned = false;
 
 /** gtag (set up by /boot.js; again here when it was not) and the GA4 config, once. */
 const ga = (): Gtag | null => {
@@ -50,7 +52,11 @@ const ga = (): Gtag | null => {
       document.head.appendChild(s);
     }
     // Page views are sent by trackGaPageView on every route change (an SPA).
-    window.gtag('config', GA_MEASUREMENT_ID, { send_page_view: false, page_location: safeLocation(window.location.href) });
+    // page_location is sticky for Google's automatic events, so it is only
+    // pinned while the address holds something to hide (see pinLocation).
+    const safe = safeLocation(window.location.href);
+    window.gtag('config', GA_MEASUREMENT_ID, { send_page_view: false, ...(safe !== window.location.href ? { page_location: safe } : {}) });
+    pinned = safe !== window.location.href;
     gaReady = true;
   }
   return window.gtag;
@@ -63,6 +69,9 @@ export const safeLocation = (href: string): string => {
     for (const k of ['email', 'token', 'otp', 'code', 'at', 'rt', 'invite', 'key', 'password']) {
       if (u.searchParams.has(k)) u.searchParams.set(k, 'redacted');
     }
+    // An invite link's way back carries its token: /invite/<token>.
+    const back = u.searchParams.get('returnTo');
+    if (back && /\/(invite|p|reset-password)\//i.test(back)) u.searchParams.set('returnTo', 'redacted');
     return u.toString();
   } catch {
     return href;
@@ -72,20 +81,51 @@ export const safeLocation = (href: string): string => {
 export const trackGaPageView = (): void => {
   const g = ga();
   if (!g) return;
-  // The property's enhanced measurement also sends a page_view on every
-  // history change, from the address as it then is: on a lazy page (/verify)
-  // that came ~1 s before ours and the page counted twice, with no redaction.
-  // Setting the location makes Google's automatic events (that one, scroll…)
-  // read the redacted one: its history page_view then matches the last page
-  // view and is dropped, so each page counts once.
-  const location = safeLocation(window.location.href);
-  g('set', { page_location: location, page_title: document.title });
   g('event', 'page_view', {
-    page_location: location,
+    page_location: safeLocation(window.location.href),
     page_path: window.location.pathname,
     page_title: document.title,
     language: document.documentElement.lang || undefined,
   });
+};
+
+/**
+ * Google's automatic events (its history page_view, scroll, clicks…) read a
+ * pinned page_location, else the real address. Pin the redacted one only
+ * while the address holds something to hide, and unpin on the way out —
+ * pinned on an ordinary page, Google reported the previous page again on the
+ * next move (seen on production).
+ */
+const pinLocation = (): void => {
+  const g = window.gtag;
+  if (!g || !gaReady) return;
+  const safe = safeLocation(window.location.href);
+  if (safe !== window.location.href) { g('set', { page_location: safe }); pinned = true; }
+  else if (pinned) { g('set', { page_location: window.location.href }); pinned = false; }
+};
+
+let watching = false;
+
+/**
+ * GA4 page views on nagm.io. The property's enhanced measurement already
+ * sends a page_view on every history change, so ours goes only on arrival
+ * (redacted): sending one per move as well counted pages twice (seen on
+ * production, /register → /verify). On each move the redacted location is
+ * pinned or unpinned before Google's own handler reads it.
+ */
+export const watchGaPageViews = (): void => {
+  if (watching || typeof window === 'undefined' || !isLiveSite()) return;
+  watching = true;
+  trackGaPageView();
+  for (const m of ['pushState', 'replaceState'] as const) {
+    const orig = history[m];
+    history[m] = function patched(this: History, ...args: Parameters<History['pushState']>) {
+      const r = orig.apply(this, args);
+      pinLocation();
+      return r;
+    } as History['pushState'];
+  }
+  window.addEventListener('popstate', pinLocation);
 };
 
 export const trackGaEvent = (name: string, params: Record<string, string | number | undefined> = {}): void => {
@@ -228,5 +268,6 @@ export const verifyFailureCode = (e: unknown): string => {
 
 export const __resetAnalyticsForTests = (): void => {
   gaReady = false;
+  pinned = false;
   once.clear();
 };
