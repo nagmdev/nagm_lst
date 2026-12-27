@@ -96,12 +96,17 @@ export const trackGaPageView = (): void => {
  * pinned on an ordinary page, Google reported the previous page again on the
  * next move (seen on production).
  */
-const pinLocation = (): void => {
+const pinLocation = (href: string = window.location.href): void => {
   const g = window.gtag;
   if (!g || !gaReady) return;
-  const safe = safeLocation(window.location.href);
-  if (safe !== window.location.href) { g('set', { page_location: safe }); pinned = true; }
-  else if (pinned) { g('set', { page_location: window.location.href }); pinned = false; }
+  const safe = safeLocation(href);
+  if (safe !== href) { g('set', { page_location: safe }); pinned = true; }
+  else if (pinned) { g('set', { page_location: href }); pinned = false; }
+};
+
+/** The absolute address a pushState / replaceState is about to move to. */
+const destination = (url: string | URL | null | undefined): string => {
+  try { return url == null ? window.location.href : new URL(String(url), window.location.href).href; } catch { return window.location.href; }
 };
 
 let watching = false;
@@ -111,21 +116,30 @@ let watching = false;
  * sends a page_view on every history change, so ours goes only on arrival
  * (redacted): sending one per move as well counted pages twice (seen on
  * production, /register → /verify). On each move the redacted location is
- * pinned or unpinned before Google's own handler reads it.
+ * pinned or unpinned before the address changes, so Google's own handler
+ * reads it.
  */
 export const watchGaPageViews = (): void => {
   if (watching || typeof window === 'undefined' || !isLiveSite()) return;
   watching = true;
   trackGaPageView();
+  // Pinned before the address changes: Chrome tells Google's tag of the move
+  // (Navigation API) while pushState is still running, so pinning after it
+  // let an invite token through (seen on production).
   for (const m of ['pushState', 'replaceState'] as const) {
     const orig = history[m];
     history[m] = function patched(this: History, ...args: Parameters<History['pushState']>) {
-      const r = orig.apply(this, args);
-      pinLocation();
-      return r;
+      pinLocation(destination(args[2]));
+      return orig.apply(this, args);
     } as History['pushState'];
   }
-  window.addEventListener('popstate', pinLocation);
+  // Back / forward: the Navigation API names the destination first.
+  const nav = (window as Window & { navigation?: EventTarget }).navigation;
+  nav?.addEventListener('navigate', (e) => {
+    const d = (e as Event & { navigationType?: string; destination?: { url?: string } });
+    if (d.navigationType === 'traverse' && d.destination?.url) pinLocation(d.destination.url);
+  });
+  window.addEventListener('popstate', () => pinLocation());
 };
 
 export const trackGaEvent = (name: string, params: Record<string, string | number | undefined> = {}): void => {

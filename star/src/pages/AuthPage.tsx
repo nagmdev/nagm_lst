@@ -1,5 +1,6 @@
 import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { trackSignup } from '../utils/metaPixel';
+import { queryParam, returnToParam } from '../utils/returnTo';
 import { trackFunnel, rememberFunnelRole, signupFailureCode, type FunnelRole } from '../utils/analytics';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Building2, Check, Eye, EyeOff, Mail, ArrowLeft, ArrowRight, User } from '../design/glyphs';
@@ -142,10 +143,10 @@ const AuthPage: React.FC = () => {
   }, [resendCooldown]);
 
 
-  const queryEmail = queryParams.get('email') || '';
+  const queryEmail = queryParam(queryParams, 'email') || '';
   // Where the app wants the person back after signing in (validated in appPathFor),
   // else the plan chosen on the pricing page: its billing page, on that plan.
-  const returnTo = queryParams.get('returnTo') || planReturnTo(queryParams);
+  const returnTo = returnToParam(queryParams) || planReturnTo(queryParams);
 
   // Opened from a company invitation: the account joins that company's team,
   // so there is no type to choose and the invited address is the one to use.
@@ -171,7 +172,7 @@ const AuthPage: React.FC = () => {
   // Pre-fill email and role if supplied via query params (e.g. from invite link)
   useEffect(() => {
     const params = new URLSearchParams(location.search);
-    const emailParam = params.get('email');
+    const emailParam = queryParam(params, 'email');
     const roleParam = params.get('role') as AccountRole | null;
     if (emailParam) setValues((v) => ({ ...v, email: v.email || emailParam }));
     if (roleParam && ['candidate', 'recruiter', 'company'].includes(roleParam)) {
