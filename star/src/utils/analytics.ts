@@ -50,7 +50,7 @@ const ga = (): Gtag | null => {
       document.head.appendChild(s);
     }
     // Page views are sent by trackGaPageView on every route change (an SPA).
-    window.gtag('config', GA_MEASUREMENT_ID, { send_page_view: false });
+    window.gtag('config', GA_MEASUREMENT_ID, { send_page_view: false, page_location: safeLocation(window.location.href) });
     gaReady = true;
   }
   return window.gtag;
@@ -72,8 +72,16 @@ export const safeLocation = (href: string): string => {
 export const trackGaPageView = (): void => {
   const g = ga();
   if (!g) return;
+  // The property's enhanced measurement also sends a page_view on every
+  // history change, from the address as it then is: on a lazy page (/verify)
+  // that came ~1 s before ours and the page counted twice, with no redaction.
+  // Setting the location makes Google's automatic events (that one, scroll…)
+  // read the redacted one: its history page_view then matches the last page
+  // view and is dropped, so each page counts once.
+  const location = safeLocation(window.location.href);
+  g('set', { page_location: location, page_title: document.title });
   g('event', 'page_view', {
-    page_location: safeLocation(window.location.href),
+    page_location: location,
     page_path: window.location.pathname,
     page_title: document.title,
     language: document.documentElement.lang || undefined,
