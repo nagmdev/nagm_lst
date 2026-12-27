@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { getLang } from './i18n/lang';
+import { returnToParam } from './utils/returnTo';
 
 // nagm.io hosts sign-in/up and talks to the production API, then hands the
 // session off to the app on app.nagm.io.
@@ -108,7 +109,7 @@ export function signedInAppUrl(params: URLSearchParams, now: number = Date.now()
   } catch {
     return null; // no storage → no loop guard → show the form
   }
-  return `${APP_ORIGIN}${appPathFor(params.get('returnTo') || planReturnTo(params))}`;
+  return `${APP_ORIGIN}${appPathFor(returnToParam(params) || planReturnTo(params))}`;
 }
 
 /** Exchange the freshly-signed-in session for a one-time hand-off code and

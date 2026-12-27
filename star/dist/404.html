@@ -14,6 +14,29 @@ try {
   }
 } catch (e) { /* storage blocked */ }
 
+// A person's email and a secret way back (an invite link, /invite/<token>,
+// or a one-time page) leave the address before any tag can read it: Google
+// Ads, the Meta pixel and Google Analytics report the address bar as it is
+// (seen on production). They are kept in this browser, and the address says
+// "stashed" (src/utils/returnTo.ts reads them back). No storage, no change:
+// the invite must still work.
+try {
+  var q = new URLSearchParams(location.search), moved = {}, any = false;
+  var em = q.get('email');
+  if (em && em !== 'stashed') { moved.email = em; q.set('email', 'stashed'); any = true; }
+  var back = q.get('returnTo');
+  if (back && back !== 'stashed' && /\/(invite|p|reset-password)\//i.test(back)) { moved.returnTo = back; q.set('returnTo', 'stashed'); any = true; }
+  if (any) {
+    var kept = {};
+    try { kept = JSON.parse(localStorage.getItem('nagm.stash') || '{}') || {}; } catch (e) { kept = {}; }
+    if (moved.email) kept.email = moved.email;
+    if (moved.returnTo) kept.returnTo = moved.returnTo;
+    kept.t = Date.now();
+    localStorage.setItem('nagm.stash', JSON.stringify(kept));
+    history.replaceState(history.state, '', location.pathname + '?' + q.toString() + location.hash);
+  }
+} catch (e) { /* storage blocked: the address keeps them */ }
+
 // Errors from browser extensions and console snippets (VM scripts) are not the page's.
 window.addEventListener('error', function (e) {
   if (e.filename && e.filename.indexOf('VM') !== -1) { e.preventDefault(); return false; }
@@ -27,7 +50,7 @@ window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
 </script>
     <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WHDCL78M"></script>
     <meta charset="UTF-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-q/1Fp8q1tBErl1rvgQ9hfhWUQkD6hat+NjwQhyXsEew=' https://www.googletagmanager.com https://*.googletagmanager.com https://tagmanager.google.com https://www.google-analytics.com https://*.google-analytics.com https://*.doubleclick.net https://*.googleadservices.com https://*.googlesyndication.com https://www.google.com https://vercel.live https://connect.facebook.net; style-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://*.googletagmanager.com https://tagmanager.google.com https://fonts.googleapis.com https://vercel.live; img-src 'self' data: https:; font-src 'self' https://fonts.gstatic.com https://vercel.live data:; connect-src 'self' https://backend-yqpd.vercel.app https://www.googletagmanager.com https://*.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.doubleclick.net https://*.googleadservices.com https://*.googlesyndication.com https://www.google.com https://www.google.com.eg https://www.google.com.sa https://www.google.ae https://www.google.co.uk https://vercel.live wss://vercel.live wss://*.pusher.com https://*.pusher.com https://www.facebook.com https://connect.facebook.net https://2c-1138a2e087744ef69e662051fe044c44.ecs.us-west-1.on.aws https://snofje0za8n8.cloud.run; frame-src 'self' https://www.googletagmanager.com https://*.doubleclick.net https://www.google.com https://vercel.live; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-pbz6SAYgSjmeT8j0TDPB7oBDDPXFxZFiXanx/1IEnXo=' https://www.googletagmanager.com https://*.googletagmanager.com https://tagmanager.google.com https://www.google-analytics.com https://*.google-analytics.com https://*.doubleclick.net https://*.googleadservices.com https://*.googlesyndication.com https://www.google.com https://vercel.live https://connect.facebook.net; style-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://*.googletagmanager.com https://tagmanager.google.com https://fonts.googleapis.com https://vercel.live; img-src 'self' data: https:; font-src 'self' https://fonts.gstatic.com https://vercel.live data:; connect-src 'self' https://backend-yqpd.vercel.app https://www.googletagmanager.com https://*.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.doubleclick.net https://*.googleadservices.com https://*.googlesyndication.com https://www.google.com https://www.google.com.eg https://www.google.com.sa https://www.google.ae https://www.google.co.uk https://vercel.live wss://vercel.live wss://*.pusher.com https://*.pusher.com https://www.facebook.com https://connect.facebook.net https://2c-1138a2e087744ef69e662051fe044c44.ecs.us-west-1.on.aws https://snofje0za8n8.cloud.run; frame-src 'self' https://www.googletagmanager.com https://*.doubleclick.net https://www.google.com https://vercel.live; manifest-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#6D5BF5" />
     <title>الصفحة غير موجودة — نجم</title>
@@ -38,7 +61,7 @@ window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <script type="module" crossorigin src="/assets/index-D42Tkv5P.js"></script>
+    <script type="module" crossorigin src="/assets/index-D8Unys8e.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/vendor-react-D0islFyf.js">
     <link rel="modulepreload" crossorigin href="/assets/vendor-axios-2kvIU5bl.js">
     <link rel="stylesheet" crossorigin href="/assets/index-DsrufOhI.css">
