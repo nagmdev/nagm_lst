@@ -19,7 +19,9 @@ describe('Google Analytics 4 on nagm.io', () => {
     trackGaPageView();
     trackGaPageView();
     expect(document.querySelectorAll(`script[src="${GA_SCRIPT_SRC}"]`).length).toBe(1);
-    expect(layer().filter((a) => a[0] === 'config')).toEqual([['config', 'G-MEJW4YN635', { send_page_view: false }]]);
+    expect(layer().filter((a) => a[0] === 'config')).toEqual([['config', 'G-MEJW4YN635', { send_page_view: false, page_location: window.location.href }]]);
+    // Google's automatic events read the (redacted) location we set.
+    expect(layer().filter((a) => a[0] === 'set')[0]).toEqual(['set', { page_location: window.location.href, page_title: document.title }]);
     expect(layer().filter((a) => a[0] === 'event' && a[1] === 'page_view')).toHaveLength(2);
   });
 
