@@ -1,5 +1,6 @@
 import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { trackSignup } from '../utils/metaPixel';
+import { trackFunnel, rememberFunnelRole, signupFailureCode, type FunnelRole } from '../utils/analytics';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Building2, Check, Eye, EyeOff, Mail, ArrowLeft, ArrowRight, User } from '../design/glyphs';
 import AuthShell from './AuthShell';
@@ -159,6 +160,13 @@ const AuthPage: React.FC = () => {
   // company that listed them (…&layoff=1) opens it already on.
   const [layoff, setLayoff] = useState<LayoffState>(() => emptyLayoff(queryParams.get('layoff') === '1'));
   const offersLayoff = role === 'candidate' && !invited;
+  /** The account type this sign-up reports under (sign-up funnel, GA4). */
+  const funnelRole: FunnelRole = invited ? 'invited' : role;
+  // The form was shown: the funnel's first step, once per account type.
+  useEffect(() => {
+    if (authMode === 'signup' && forgotMode === 'none') trackFunnel('view', { role: funnelRole, onlyOnce: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authMode, funnelRole]);
 
   // Pre-fill email and role if supplied via query params (e.g. from invite link)
   useEffect(() => {
@@ -222,6 +230,13 @@ const AuthPage: React.FC = () => {
         break;
     }
     setErrors((p) => ({ ...p, [name]: err }));
+    // Which field stops people, once per field and reason (never what they typed).
+    if (err && authMode === 'signup') {
+      const reason = name === 'email' && err === t.useWorkEmail ? 'email_free_domain'
+        : name === 'phone' && !v ? 'phone_missing'
+        : !v && name !== 'password' ? `${name}_missing` : name;
+      trackFunnel('invalid', { role: funnelRole, detail: reason, onlyOnce: true });
+    }
     return err;
   };
 
@@ -232,6 +247,7 @@ const AuthPage: React.FC = () => {
   }, [t.lang]);
 
   const handleChange = (name: string, value: string) => {
+    if (authMode === 'signup') trackFunnel('start', { role: funnelRole, onlyOnce: true });
     setValues((p) => ({ ...p, [name]: value }));
     if (touched[name]) validateField(name, value);
   };
@@ -301,6 +317,7 @@ const AuthPage: React.FC = () => {
       const bad = layoffIssues(layoff, t);
       const first = bad.month ? 'layoffMonth' : bad.from ? 'layoffFrom' : null;
       if (first) {
+        trackFunnel('invalid', { role: funnelRole, detail: first, onlyOnce: true });
         flashErrors();
         focusInForm(first);
         return;
@@ -320,8 +337,11 @@ const AuthPage: React.FC = () => {
       };
       if (role === 'company' && !invited) payload.companyName = values.companyName.trim();
       if (offersLayoff) payload.layoff = layoffPayload(layoff);
+      trackFunnel('submit', { role: funnelRole });
       try {
         const created = await authApi.register(payload);
+        trackFunnel('created', { role: funnelRole });
+        rememberFunnelRole(funnelRole);
         // The account exists now: tell Nagm's Meta pixel (an invited teammate joins a company, not a sign-up for ads).
         if (!invited) trackSignup(role);
         // Registration sends an OTP; verify it, then we auto-sign-in and hand off.
@@ -332,7 +352,9 @@ const AuthPage: React.FC = () => {
         navigate('/verify', { state: { email, rememberMe: true, returnTo, notice: created?.emailSent === false ? 'codeNotSent' : undefined } });
       } catch (e2) {
         const resp = (e2 as { response?: { status?: number; data?: { guestAccount?: boolean; pendingVerification?: boolean } } })?.response;
+        trackFunnel('error', { role: funnelRole, detail: signupFailureCode(e2) });
         if (resp?.status === 409 && resp.data?.pendingVerification) {
+          rememberFunnelRole(funnelRole);
           // Signed up before but never confirmed (often: the code never came).
           // Send a fresh code and go enter it. Their password is the one from
           // that first sign-up, so nothing is remembered for auto sign-in.
