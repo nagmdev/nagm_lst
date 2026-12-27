@@ -48,6 +48,9 @@ describe('nagm.io security headers', () => {
     // Nagm's Meta pixel: its loader, and where it reports.
     expect(scripts).toContain('https://connect.facebook.net');
     expect(directive('connect-src')).toContain('https://www.facebook.com');
+    // The pixel's Conversions API Gateway (and its fallback), from Meta's own config for pixel 1797087408040808.
+    expect(directive('connect-src')).toContain('https://2c-1138a2e087744ef69e662051fe044c44.ecs.us-west-1.on.aws');
+    expect(directive('connect-src')).toContain('https://snofje0za8n8.cloud.run');
     expect(scripts).not.toMatch(/unsafe-inline|unsafe-eval|\*(?!\.)| https?: /);
     expect(directive('script-src')).toContain("'sha256-abc='");
     expect(directive('object-src')).toBe("object-src 'none'");
