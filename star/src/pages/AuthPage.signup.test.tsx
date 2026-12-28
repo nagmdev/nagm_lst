@@ -611,7 +611,7 @@ describe('the sign-up funnel (admin console + GA4) hears each step, and nothing 
     fill();
     submit();
     await screen.findByText('verify page');
-    await waitFor(() => expect(steps()).toEqual(['view:candidate', 'start:candidate', 'submit:candidate', 'created:candidate']));
+    await waitFor(() => expect(steps()).toEqual(['view:candidate:direct.desktop', 'start:candidate', 'submit:candidate', 'created:candidate']));
     const sids = new Set(beacons.map((b) => b.sid));
     expect(sids.size).toBe(1);
     expect([...sids][0]).toMatch(/^[a-f0-9]{24}$/);
