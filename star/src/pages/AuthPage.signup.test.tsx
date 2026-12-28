@@ -633,6 +633,17 @@ describe('the sign-up funnel (admin console + GA4) hears each step, and nothing 
     expect(JSON.stringify(beacons)).not.toContain('gmail');
   });
 
+  it('clicking into an empty field and leaving is not an error they met; an empty field on "Create account" is', async () => {
+    renderSignup();
+    const name = screen.getByLabelText(/^Your name/);
+    fireEvent.focus(name);
+    fireEvent.blur(name);
+    await waitFor(() => expect(steps()).toContain('view:candidate:direct.desktop'));
+    expect(steps().some((s) => s.startsWith('invalid'))).toBe(false);
+    submit();
+    await waitFor(() => expect(steps()).toContain('invalid:candidate:name_missing'));
+  });
+
   it("the API's refusal code, when the server says no", async () => {
     api.register.mockRejectedValue({ response: { status: 400, data: { error: 'Bad', code: 'PHONE_INVALID' } } });
     renderSignup();

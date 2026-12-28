@@ -204,6 +204,9 @@ const AuthPage: React.FC = () => {
     }, 150);
   }, [role, transitioning]);
 
+  /** True while "Create account" checks every field: only then is an empty field a real error for the funnel. */
+  const checkingAll = useRef(false);
+
   const validateField = (name: string, val?: string, country: CountryCode = phoneCountry): string => {
     const v = (val ?? values[name] ?? '').trim();
     const tooLong = (label: string) => (MAX_LEN[name] && v.length > MAX_LEN[name] ? t.tooLong(label, MAX_LEN[name]) : '');
@@ -232,7 +235,9 @@ const AuthPage: React.FC = () => {
     }
     setErrors((p) => ({ ...p, [name]: err }));
     // Which field stops people, once per field and reason (never what they typed).
-    if (err && authMode === 'signup') {
+    // Clicking into an empty field and leaving it is not an error they met: an
+    // empty field counts only when "Create account" was pressed.
+    if (err && authMode === 'signup' && (v || checkingAll.current)) {
       const reason = name === 'email' && err === t.useWorkEmail ? 'email_free_domain'
         : name === 'phone' && !v ? 'phone_missing'
         : !v && name !== 'password' ? `${name}_missing` : name;
@@ -294,7 +299,8 @@ const AuthPage: React.FC = () => {
   const isValid = (): boolean => {
     const fields = authMode === 'signup' ? signupFields() : ['email', 'password'];
     const errs: Record<string, string> = {};
-    fields.forEach((f) => { errs[f] = validateField(f); });
+    checkingAll.current = true;
+    try { fields.forEach((f) => { errs[f] = validateField(f); }); } finally { checkingAll.current = false; }
     setTouched((p) => {
       const next = { ...p };
       fields.forEach((f) => { next[f] = true; });
