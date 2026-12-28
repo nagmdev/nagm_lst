@@ -122,6 +122,7 @@ let watching = false;
 export const watchGaPageViews = (): void => {
   if (watching || typeof window === 'undefined' || !isLiveSite()) return;
   watching = true;
+  visitContext(); // read the campaign / referrer now, before the address moves on
   trackGaPageView();
   // Pinned before the address changes: Chrome tells Google's tag of the move
   // (Navigation API) while pushState is still running, so pinning after it
@@ -207,6 +208,60 @@ export const rememberedFunnelRole = (): FunnelRole | null => {
 
 const once = new Set<string>();
 
+const SRC_KEY = 'nagm_funnel_src';
+
+/** Where a referrer comes from, by its host: the names the admin console groups by. */
+export const sourceOf = (referrer: string, here = typeof location !== 'undefined' ? location.hostname : ''): string => {
+  let host = '';
+  try { host = referrer ? new URL(referrer).hostname.toLowerCase() : ''; } catch { host = ''; }
+  if (!host) return 'direct';
+  const is = (...names: string[]) => names.some((n) => host === n || host.endsWith(`.${n}`));
+  if (is('nagm.io') || host === here) return 'nagm';
+  if (/(^|\.)google\./.test(host)) return 'google';
+  if (is('bing.com')) return 'bing';
+  if (is('yahoo.com', 'duckduckgo.com', 'yandex.ru', 'yandex.com')) return 'search_other';
+  if (is('facebook.com', 'fb.com', 'fb.me', 'messenger.com')) return 'facebook';
+  if (is('instagram.com')) return 'instagram';
+  if (is('linkedin.com', 'lnkd.in')) return 'linkedin';
+  if (is('t.co', 'twitter.com', 'x.com')) return 'x';
+  if (is('youtube.com', 'youtu.be')) return 'youtube';
+  if (is('tiktok.com')) return 'tiktok';
+  if (is('whatsapp.com', 'wa.me')) return 'whatsapp';
+  if (is('t.me', 'telegram.org')) return 'telegram';
+  if (is('chatgpt.com', 'openai.com', 'perplexity.ai', 'gemini.google.com', 'copilot.microsoft.com')) return 'ai';
+  return 'other';
+};
+
+/** Phone, tablet or computer: from the browser's own hint, else its user agent. */
+export const deviceOf = (ua: string, mobileHint?: boolean): string => {
+  if (/iPad|Tablet|PlayBook|Silk|(Android(?!.*Mobile))/i.test(ua)) return 'tablet';
+  if (mobileHint || /Mobi|iPhone|iPod|Android|Opera Mini|IEMobile/i.test(ua)) return 'mobile';
+  return 'desktop';
+};
+
+/**
+ * Where this visit came from and on what device, as "source.device" (e.g.
+ * "google.mobile", "summer_promo.desktop"): a campaign's utm_source wins, then
+ * an ad click id, then the referring site. Read on arrival and kept for the
+ * visit, so moving around the site does not lose it. Nothing personal.
+ */
+export const visitContext = (): string => {
+  try {
+    const saved = sessionStorage.getItem(SRC_KEY);
+    if (saved && /^[a-z0-9_-]{1,24}\.[a-z]{1,10}$/.test(saved)) return saved;
+  } catch { /* storage blocked */ }
+  let source = 'direct';
+  try {
+    const q = new URLSearchParams(window.location.search);
+    const utm = (q.get('utm_source') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '_').slice(0, 24);
+    source = utm || (q.has('gclid') || q.has('gbraid') || q.has('wbraid') ? 'google_ads' : q.has('fbclid') ? 'facebook' : sourceOf(document.referrer));
+  } catch { /* keep direct */ }
+  const nav = navigator as Navigator & { userAgentData?: { mobile?: boolean } };
+  const ctx = `${source}.${deviceOf(nav.userAgent || '', nav.userAgentData?.mobile)}`;
+  try { sessionStorage.setItem(SRC_KEY, ctx); } catch { /* storage blocked */ }
+  return ctx;
+};
+
 /** A short code for the API (field name, error code): letters, digits and _.:- only. */
 const code = (s: string | undefined | null): string | undefined => {
   const c = String(s ?? '').replace(/[^A-Za-z0-9_.:-]/g, '_').slice(0, 60);
@@ -221,7 +276,8 @@ const code = (s: string | undefined | null): string | undefined => {
 export const trackFunnel = (step: FunnelStep, opts: { role?: FunnelRole | null; detail?: string | null; onlyOnce?: boolean } = {}): void => {
   if (!isLiveSite()) return;
   const role = opts.role ?? null;
-  const detail = code(opts.detail);
+  // The first step carries where the visit came from, so the console can say which sources sign up.
+  const detail = code(opts.detail ?? (step === 'view' ? visitContext() : null));
   if (opts.onlyOnce) {
     const key = `${step}|${role}|${detail}`;
     if (once.has(key)) return;

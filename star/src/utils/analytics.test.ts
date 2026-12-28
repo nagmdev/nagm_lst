@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { GA_MEASUREMENT_ID, GA_SCRIPT_SRC, safeLocation, trackGaPageView, watchGaPageViews, funnelSessionId, __resetAnalyticsForTests } from './analytics';
+import { GA_MEASUREMENT_ID, GA_SCRIPT_SRC, safeLocation, trackGaPageView, watchGaPageViews, funnelSessionId, __resetAnalyticsForTests, sourceOf, deviceOf, visitContext, trackFunnel } from './analytics';
 
 const layer = () => ((window.dataLayer ?? []) as unknown[]).map((a) => Array.from(a as ArrayLike<unknown>));
 
@@ -87,5 +87,55 @@ describe('readable reasons for the funnel, never the server text', () => {
     expect(verifyFailureCode(r(400, 'Invalid OTP'))).toBe('WRONG_CODE');
     expect(verifyFailureCode(r(400, 'OTP expired'))).toBe('CODE_EXPIRED');
     expect(verifyFailureCode(r(429, 'Too many attempts'))).toBe('TOO_MANY_ATTEMPTS');
+  });
+});
+
+describe('where a sign-up came from', () => {
+  beforeEach(() => { vi.stubEnv('VITE_TRACKING', 'on'); sessionStorage.clear(); __resetAnalyticsForTests(); });
+  afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks(); window.history.replaceState({}, '', '/'); });
+
+  it('names the referring site, and leaves everything else out', () => {
+    expect(sourceOf('https://www.google.com.eg/')).toBe('google');
+    expect(sourceOf('https://l.facebook.com/l.php?u=x')).toBe('facebook');
+    expect(sourceOf('https://lnkd.in/abc')).toBe('linkedin');
+    expect(sourceOf('https://t.co/xyz')).toBe('x');
+    expect(sourceOf('https://chatgpt.com/')).toBe('ai');
+    expect(sourceOf('https://app.nagm.io/dashboard')).toBe('nagm');
+    expect(sourceOf('https://some-blog.example/post')).toBe('other');
+    expect(sourceOf('')).toBe('direct');
+  });
+
+  it('phone, tablet or computer', () => {
+    expect(deviceOf('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile/15E148')).toBe('mobile');
+    expect(deviceOf('Mozilla/5.0 (Linux; Android 14; SM-S918B) Mobile Safari/537.36')).toBe('mobile');
+    expect(deviceOf('Mozilla/5.0 (Linux; Android 13; SM-X700) Safari/537.36')).toBe('tablet');
+    expect(deviceOf('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0')).toBe('desktop');
+  });
+
+  it("a campaign's utm_source wins, is read on arrival, and stays for the visit", () => {
+    window.history.replaceState({}, '', '/?utm_source=Summer%20Promo!&utm_medium=cpc');
+    expect(visitContext()).toMatch(/^summer_promo_\.(desktop|mobile|tablet)$/);
+    window.history.replaceState({}, '', '/register');
+    expect(visitContext()).toMatch(/^summer_promo_\./);
+  });
+
+  it('an ad click without a utm counts as Google Ads', () => {
+    window.history.replaceState({}, '', '/?gclid=abc123');
+    expect(visitContext()).toMatch(/^google_ads\./);
+  });
+
+  it('the first step of the funnel carries it to the API', () => {
+    const beacon = vi.fn(() => true);
+    Object.defineProperty(navigator, 'sendBeacon', { value: beacon, configurable: true });
+    window.history.replaceState({}, '', '/register?utm_source=newsletter');
+    trackFunnel('view', { role: 'candidate' });
+    trackFunnel('start', { role: 'candidate' });
+    const bodies = (beacon.mock.calls as unknown as [string, Blob][]).map((c) => c[1]);
+    expect(bodies).toHaveLength(2);
+    const read = (b: Blob) => new Promise<string>((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.readAsText(b); });
+    return Promise.all(bodies.map(read)).then(([view, start]) => {
+      expect(JSON.parse(view)).toMatchObject({ step: 'view', role: 'candidate', detail: expect.stringMatching(/^newsletter\./) });
+      expect(JSON.parse(start).detail).toBeUndefined();
+    });
   });
 });
