@@ -4,7 +4,7 @@
  */
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { __resetMetaPixelForTests } from '../utils/metaPixel';
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import AuthPage from './AuthPage';
@@ -163,12 +163,25 @@ describe('validation before anything is sent', () => {
     expect(api.register).not.toHaveBeenCalled();
   });
 
-  it('tells a company to use its own email domain before sending anything', async () => {
+  it('lets a company sign up with Gmail, and says a company email speeds up verification', async () => {
     renderSignup('/register?role=company');
+    expect(screen.getByText('Gmail works. A company email speeds up verification.')).toBeInTheDocument();
+    expect(screen.getByTestId('company-value')).toHaveTextContent('Post your jobs on Nagm');
     fill({ company: 'Acme', email: 'layla@gmail.com' });
     submit();
-    expect(await screen.findByText(/Use your company email/)).toBeInTheDocument();
-    expect(api.register).not.toHaveBeenCalled();
+    await waitFor(() => expect(api.register).toHaveBeenCalled());
+    expect(screen.queryByText(/Use your company email/)).not.toBeInTheDocument();
+  });
+
+  it('ticks off the password rules while they type', async () => {
+    renderSignup();
+    const rules = screen.getByTestId('password-rules');
+    expect(rules.querySelectorAll('[data-ok]')).toHaveLength(0);
+    type(/^Password/, 'abcdefgh');
+    expect(within(rules).getByText('8 characters or more').closest('li')).toHaveAttribute('data-ok', 'true');
+    expect(within(rules).getByText('3 of these 4 (you have 1):').closest('li')).not.toHaveAttribute('data-ok');
+    type(/^Password/, 'Abcdefg1');
+    expect(within(rules).getByText('3 of these 4 (you have 3):').closest('li')).toHaveAttribute('data-ok', 'true');
   });
 });
 
@@ -623,13 +636,12 @@ describe('the sign-up funnel (admin console + GA4) hears each step, and nothing 
     for (const typed of ['sara@example.com', 'Sara Mansour', 'Str0ngPass!', '1012345678']) expect(sent).not.toContain(typed);
   });
 
-  it('a company on a free email: the field and the reason that stopped it', async () => {
+  it('a company on a free email goes through, and the email never reaches analytics', async () => {
     renderSignup('/register?role=company');
     fill({ company: 'Tie Apps', name: 'Mahmoud Hashim', email: 'someone@gmail.com' });
     submit();
-    await waitFor(() => expect(steps()).toContain('invalid:company:email_free_domain'));
-    expect(steps()).not.toContain('submit:company');
-    expect(gaEvents().find((e) => e[1] === 'sign_up_field_error')?.[2]).toMatchObject({ field: 'email_free_domain', account_type: 'company' });
+    await waitFor(() => expect(steps()).toContain('submit:company'));
+    expect(steps()).not.toContain('invalid:company:email_free_domain');
     expect(JSON.stringify(beacons)).not.toContain('gmail');
   });
 

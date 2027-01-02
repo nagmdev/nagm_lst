@@ -23,28 +23,59 @@ type AuthText = ReturnType<typeof useAuthText>;
 type AuthMode = 'signup' | 'login';
 
 
-// Free mailbox providers: a company signs up with its own domain (the API
-// refuses these too, but only after the whole form has been sent).
-// Same list as the server (backend utils/companyIdentity) — sheet #190.
-const FREE_EMAIL_DOMAINS = new Set([
-  'gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'live.com', 'icloud.com',
-  'mail.com', 'protonmail.com', 'proton.me', 'aol.com', 'zoho.com', 'yandex.com',
-  'gmx.com', 'fastmail.com', 'tutanota.com', 'msn.com', 'me.com',
-]);
+// A company may sign up with any email, Gmail included: refusing it here lost
+// real companies. Proof that the company is theirs is asked at verification
+// (the commercial register), where a free address is flagged for review.
 
 // Same limits the API enforces (backend/src/middlewares/validation.ts), so the
 // form stops a too-long value before the server has to.
 const MAX_LEN: Record<string, number> = { name: 160, companyName: 160 };
 const PASSWORD_MAX = 128;
 
+const PASSWORD_CLASSES = [
+  { key: 'upper', re: /[A-Z]/ }, { key: 'lower', re: /[a-z]/ }, { key: 'number', re: /[0-9]/ }, { key: 'symbol', re: /[^A-Za-z0-9]/ },
+] as const;
+
 /** Mirrors the backend policy: 8–128 chars and at least 3 of the 4 character classes. */
 function passwordIssue(pw: string, t: AuthText): string {
   if (!pw) return t.passwordRequired;
   if (pw.length < 8) return t.passwordTooShort;
   if (pw.length > PASSWORD_MAX) return t.passwordTooLong;
-  const classes = [/[A-Z]/, /[a-z]/, /[0-9]/, /[^A-Za-z0-9]/].filter((re) => re.test(pw)).length;
+  const classes = PASSWORD_CLASSES.filter((c) => c.re.test(pw)).length;
   if (classes < 3) return t.passwordClasses;
   return '';
+}
+
+/**
+ * The password rules, ticked off while they type: people used to learn them
+ * only from an error after leaving the field, and several left on it.
+ */
+function PasswordRules({ pw, t }: { pw: string; t: AuthText }) {
+  const lengthOk = pw.length >= 8 && pw.length <= PASSWORD_MAX;
+  const have = PASSWORD_CLASSES.filter((c) => c.re.test(pw)).length;
+  const row = (ok: boolean, text: string, key: string) => (
+    <li key={key} data-ok={ok || undefined} style={{ display: 'flex', alignItems: 'center', gap: 6, color: ok ? 'var(--ok, #1f9d5c)' : 'var(--ink3)' }}>
+      {ok ? <Check size={13} aria-hidden="true" /> : <span aria-hidden="true" style={{ width: 13, textAlign: 'center' }}>•</span>}
+      <span>{text}</span>
+      <span className="sr-only">{ok ? t.pwRuleDone : t.pwRuleTodo}</span>
+    </li>
+  );
+  return (
+    <ul data-testid="password-rules" aria-live="polite" style={{ listStyle: 'none', margin: '6px 0 0', padding: 0, fontSize: 12, display: 'grid', gap: 2 }}>
+      {row(lengthOk, t.pwRuleLength, 'len')}
+      {row(have >= 3, t.pwRuleClasses(have), 'classes')}
+      <li style={{ display: 'flex', flexWrap: 'wrap', gap: '2px 12px', paddingInlineStart: 19 }}>
+        {PASSWORD_CLASSES.map((c) => {
+          const ok = c.re.test(pw);
+          return (
+            <span key={c.key} data-ok={ok || undefined} style={{ color: ok ? 'var(--ok, #1f9d5c)' : 'var(--ink3)' }}>
+              {ok ? '✓ ' : ''}{t.pwClass[c.key]}
+            </span>
+          );
+        })}
+      </li>
+    </ul>
+  );
 }
 
 /** Fields whose content is always left-to-right, even on the Arabic page. */
@@ -221,10 +252,6 @@ const AuthPage: React.FC = () => {
       }
       case 'email':
         err = emailError(v, true, t.lang);
-        // A company signs up with its own domain, which the API insists on too.
-        if (!err && authMode === 'signup' && role === 'company' && !invited && FREE_EMAIL_DOMAINS.has(v.split('@')[1]?.toLowerCase() || '')) {
-          err = t.useWorkEmail;
-        }
         break;
       // Signing in checks an EXISTING password, which only the server can judge;
       // the full policy belongs where a password is being chosen. See
@@ -238,8 +265,7 @@ const AuthPage: React.FC = () => {
     // Clicking into an empty field and leaving it is not an error they met: an
     // empty field counts only when "Create account" was pressed.
     if (err && authMode === 'signup' && (v || checkingAll.current)) {
-      const reason = name === 'email' && err === t.useWorkEmail ? 'email_free_domain'
-        : name === 'phone' && !v ? 'phone_missing'
+      const reason = name === 'phone' && !v ? 'phone_missing'
         : !v && name !== 'password' ? `${name}_missing` : name;
       trackFunnel('invalid', { role: funnelRole, detail: reason, onlyOnce: true });
     }
@@ -451,7 +477,7 @@ const AuthPage: React.FC = () => {
   const field = (
     name: string,
     label: string,
-    opts?: { type?: string; placeholder?: string; required?: boolean; autoComplete?: string; icon?: React.ReactNode; inputMode?: React.HTMLAttributes<HTMLInputElement>['inputMode']; readOnly?: boolean },
+    opts?: { type?: string; placeholder?: string; required?: boolean; autoComplete?: string; icon?: React.ReactNode; inputMode?: React.HTMLAttributes<HTMLInputElement>['inputMode']; readOnly?: boolean; hint?: string },
   ) => {
     const type = opts?.type || 'text';
     const suggestion = type === 'email' && !errors[name] ? emailSuggestion(values[name] || '') : null;
@@ -493,7 +519,7 @@ const AuthPage: React.FC = () => {
             })}
           />
         </div>
-        {errorText(name)}
+        {errorText(name) ?? (opts?.hint && <div style={{ fontSize: 12, color: 'var(--ink3)', marginTop: 4 }}>{opts.hint}</div>)}
         {/* Catch the classic "@gmial.com" slip — one tap fixes it. */}
         {suggestion && (
           <div style={{ fontSize: 12, color: 'var(--ink2)', marginTop: 4 }}>
@@ -548,7 +574,8 @@ const AuthPage: React.FC = () => {
           {showPwd[name] ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
         </button>
       </div>
-      {errorText(name) ?? (authMode === 'signup' && <div style={{ fontSize: 12, color: 'var(--ink3)', marginTop: 4 }}>{t.passwordHint}</div>)}
+      {errorText(name)}
+      {authMode === 'signup' && <PasswordRules pw={values[name] || ''} t={t} />}
     </div>
   );
 
@@ -644,11 +671,13 @@ const AuthPage: React.FC = () => {
     const company = role === 'company' && !invited;
     return (
       <>
+        {company && <p data-testid="company-value" style={{ margin: '0 0 12px', fontSize: 15, fontWeight: 700, color: 'var(--ink)', lineHeight: 1.45 }}>{t.companyValue}</p>}
         {invited ? note(t.invitedNote) : company ? note(t.approvalCompany) : null}
         {company && field('companyName', t.companyName, { placeholder: t.isAr ? 'مثال: شركة تاي ابس' : 'Acme Corp', icon: <Building2 size={15} />, autoComplete: 'organization' })}
         {field('name', t.fullName, { autoComplete: 'name', placeholder: t.isAr ? 'سارة منصور' : 'Sara Mansour', icon: <User size={15} /> })}
-        {field('email', company ? t.businessEmail : t.email, {
+        {field('email', company ? t.companyEmail : t.email, {
           type: 'email', placeholder: company ? 'you@company.com' : 'you@example.com', autoComplete: 'email', icon: <Mail size={15} />, readOnly: invited,
+          hint: company ? t.companyEmailHint : undefined,
         })}
         {phoneField()}
         {passwordField('password', t.password, 'new-password')}
