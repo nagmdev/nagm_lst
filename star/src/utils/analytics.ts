@@ -11,6 +11,9 @@
  *   - to GA4, as events (sign_up_view, sign_up_start, sign_up_field_error,
  *     sign_up_submit, sign_up_error, sign_up, verify_view, verify_error,
  *     email_verified, verify_resend, signup_handoff), for Google's reports;
+ *     sign-up and email confirmation also go once per account type
+ *     (sign_up_company / sign_up_candidate / sign_up_recruiter, and
+ *     email_verified_<type>) so each can be a key event and an Ads conversion;
  *   - to Nagm's own API (POST /api/funnel/events), which the admin console
  *     reads for its "Registration funnel": that one works even when a visitor
  *     blocks Google, and needs no Google account to read.
@@ -290,6 +293,12 @@ export const trackFunnel = (step: FunnelStep, opts: { role?: FunnelRole | null; 
     ...(step === 'invalid' ? { field: detail } : {}),
     ...(step === 'error' || step === 'verify_error' ? { error_code: detail } : {}),
   });
+  // The two steps that count as conversions also go as one event per account
+  // type (sign_up_company, email_verified_candidate…): GA4 marks a key event,
+  // and Google Ads imports a conversion, by event name, not by parameter.
+  if ((step === 'created' || step === 'verified') && (role === 'company' || role === 'candidate' || role === 'recruiter')) {
+    trackGaEvent(`${GA_NAME[step]}_${role}`, { account_type: role, source: visitContext().split('.')[0] });
+  }
 
   const body = JSON.stringify({ step, sid: funnelSessionId(), ...(role ? { role } : {}), ...(detail ? { detail } : {}) });
   const url = `${API_BASE.replace(/\/$/, '')}/funnel/events`;

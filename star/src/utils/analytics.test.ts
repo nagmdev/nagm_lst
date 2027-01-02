@@ -58,6 +58,26 @@ describe('Google Analytics 4 on nagm.io', () => {
     expect(layer()).toEqual([]);
   });
 
+  it('sign-up and email confirmation also go once per account type (key events / Ads conversions)', () => {
+    vi.stubGlobal('navigator', { ...navigator, sendBeacon: () => true });
+    sessionStorage.clear();
+    window.history.replaceState({}, '', '/register?role=company&utm_source=linkedin&utm_campaign=hr_sa');
+    trackFunnel('created', { role: 'company' });
+    trackFunnel('verified', { role: 'candidate' });
+    trackFunnel('created', { role: 'invited' });
+    trackFunnel('submit', { role: 'company' });
+    const events = layer().filter((a) => a[0] === 'event').map((a) => [a[1], a[2]]);
+    expect(events).toEqual([
+      ['sign_up', { account_type: 'company', method: 'email' }],
+      ['sign_up_company', { account_type: 'company', source: 'linkedin' }],
+      ['email_verified', { account_type: 'candidate' }],
+      ['email_verified_candidate', { account_type: 'candidate', source: 'linkedin' }],
+      ['sign_up', { account_type: 'invited', method: 'email' }],
+      ['sign_up_submit', { account_type: 'company' }],
+    ]);
+    vi.unstubAllGlobals();
+  });
+
   it('the funnel id stays for a browser, and renews after a day away', () => {
     const t0 = Date.UTC(2026, 11, 27);
     const a = funnelSessionId(t0);

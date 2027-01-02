@@ -6,6 +6,7 @@
  *                              the account, never on opening the form
  *   a candidate signed up      CandidateSignup (custom), so Meta never mixes
  *                              candidates into the companies' audience
+ *   a recruiter signed up      RecruiterSignup (custom), kept apart the same way
  *
  * nagm.io's Content-Security-Policy refuses inline scripts, so this is Meta's
  * standard loader written as a module instead of the pasted <script>. Events
@@ -95,6 +96,7 @@ export const trackPageView = (): void => send('trackSingle', 'PageView');
 export const trackSignup = (role: 'candidate' | 'recruiter' | 'company'): void => {
   if (role === 'company') send('trackSingle', 'CompleteRegistration', { content_name: 'company', status: 'account_created' });
   else if (role === 'candidate') send('trackSingleCustom', 'CandidateSignup', { content_name: 'candidate' });
+  else if (role === 'recruiter') send('trackSingleCustom', 'RecruiterSignup', { content_name: 'recruiter' });
 };
 
 /** Test-only. */

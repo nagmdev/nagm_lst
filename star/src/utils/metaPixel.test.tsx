@@ -31,9 +31,15 @@ describe("Nagm's Meta pixel", () => {
     expect(window.fbq?.disablePushState).toBe(true);
   });
 
-  it('a recruiter sign-up sends nothing (only companies and candidates are tracked)', () => {
+  it('each account type has its own sign-up event, so audiences never mix', () => {
+    trackSignup('company');
+    trackSignup('candidate');
     trackSignup('recruiter');
-    expect(calls().filter((c) => String(c[0]).startsWith('track'))).toEqual([]);
+    expect(calls().filter((c) => String(c[0]).startsWith('track'))).toEqual([
+      ['trackSingle', NAGM_PIXEL_ID, 'CompleteRegistration', { content_name: 'company', status: 'account_created' }],
+      ['trackSingleCustom', NAGM_PIXEL_ID, 'CandidateSignup', { content_name: 'candidate' }],
+      ['trackSingleCustom', NAGM_PIXEL_ID, 'RecruiterSignup', { content_name: 'recruiter' }],
+    ]);
   });
 
   it('only the live site reports', () => {
